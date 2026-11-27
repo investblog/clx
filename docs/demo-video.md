@@ -333,6 +333,10 @@ above, with these differences:
 
   Replace once, without a `MutationObserver`. An observer whose fake still matched the token
   pattern replaced its own output forever and hung the tab.
+- **Click on the text, not on the element's centre.**
+  - The first clicks went to the middle of a wide search field, a card or an input. They landed
+    on the empty part of the line, and the owner saw it at once.
+  - A sheet of crops around every click point, each point marked, shows this before rendering.
 - **Names spelled for the voice.** As words, Chatterbox read "clx" as Calyx, CalX, Kalex or
   Clay X, "API" as Oppi, and "ID" as "eyed". Spelled "C L X", "A P I" and "I D", every take was
   heard right. A take is accepted only if Whisper hears the letters as often as the line has
