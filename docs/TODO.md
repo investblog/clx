@@ -36,13 +36,12 @@ last, or sign-ups would make users whose confirmation e-mail never comes:
       Latin and ekavian, the guard `test/site-sr.test.ts`; the app, sign-up and the legal texts in
       English. Live on clx.cx/sr since 18.11, ru.clx.cx redeployed (its hreflang names `sr-Latn`);
       left: a native speaker's read before it is promoted.
-- [ ] The extension's release with the new name and links to these pages, then the old site's
-      domain forwarded to `/qr-code-generator`.
-- [ ] The extension's demo video (13.11): seven narrated videos (one per UI language, 1920x1080,
-      ~1 min, captions and narration from the extension's own welcome texts) with `.srt` and an upload
-      sheet each, and seven silent loops for the generator page — made outside the repository, kept on
-      the maintainer's machine; how, and what went wrong: [`demo-video.md`](./demo-video.md). Next: the owner listens (Russian first) and uploads to YouTube; then
-      the loop goes into the empty space under the generator's form, linking the language's video.
+- [x] The extension's release with the new name and links to these pages: published in every store;
+      the old site's domain answers 301 to `/qr-code-extension` (checked 27.11).
+- [ ] The extension's demo video (13.11; how, and what went wrong: [`demo-video.md`](./demo-video.md)).
+      The English one is on YouTube (`JGAe7W49Cgo`); the six other narrated ones were dropped (27.11,
+      the owner: the voice is not good enough) and deleted. Any later video is English only, other
+      languages get subtitles. Left: the silent loop under the generator's form, linking that video.
 - [x] A way to ask for the `api` plan: `/support` in the bot (§17, ADR 0031), named on /agents, /api,
       auth.md, the pricing page and the keys page (19.10).
 - [x] The Telegram bot (§17, ADR 0030): @clxcxbot on `POST /hook/telegram`, live 16.10 (the

@@ -18,6 +18,10 @@ editor:
 This file records how it was done and what went wrong, so the next video (here or in another
 project) starts from the working recipe rather than from the first attempt.
 
+**Outcome (27.11.2026).** Only the English video was published, on YouTube as `JGAe7W49Cgo`. The
+six other narrations did not sound good enough and were dropped. A later video is made in English
+only; other languages get subtitles, not a voice.
+
 The scripts are not in this repository. They are kept on the maintainer's machine with the
 outputs, and they assume that machine's paths. This file gives the method, the settings and the
 pitfalls, not a ready command line. Inputs a new run needs:
