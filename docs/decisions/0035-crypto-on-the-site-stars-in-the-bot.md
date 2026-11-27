@@ -65,5 +65,9 @@ webhook (catchall.in tolerates one, after Trybit's own sample): with the reconci
 refused webhook only delays a credit by minutes.
 
 **Consequences.** Secrets `PAYMENTS_API_KEY`, `PAYMENTS_WEBHOOK_SECRET`; vars `PAYMENTS_SHOP_ID`,
-`PAYMENTS_API_URL`. Routes `POST /v1/billing/invoices`, `POST /hook/trybit`; the bot's `/pay`.
+`PAYMENTS_API_URL`. In the Trybit project both the transfer fee and the service fee are set to
+**Customer**, and auto-confirmation of partial payments stays at 0. With the service fee on
+Merchant (as it was until 27.11.2026), Trybit took 0.4–1.9% out of what reached us, beyond the
+quote shown to the payer: a $9 top-up paid in full credited $8.87, too little to turn Pro on. With
+Customer it is added to the amount to send (a $9 invoice in USDT TRC-20: 10.535 instead of 10.4). Routes `POST /v1/billing/invoices`, `POST /hook/trybit`; the bot's `/pay`.
 `docs/spec.md` §15, §17, §18.
