@@ -312,3 +312,41 @@ Each language is a separate upload, not one video with seven audio tracks.
    a pronounceable spelling.
 6. **Run heavy steps in the foreground**, one model per process, and stop browsers by profile
    directory. Remove the venv, the model caches and the pip wheel when done.
+
+## The Cloudflare connect guide (27.11.2026)
+
+A 1.5-minute English video: connecting a Cloudflare account to clx in the dashboard's new token
+screen ([ADR 0049](./decisions/0049-cloudflare-new-token-screen.md)). It was made by the recipe
+above, with these differences:
+
+- **Stills only, no screencast.** Every frame is a full-resolution still of the real pages, taken
+  in the maintainer's browser with the viewport emulated at 1280x640 and a device scale of 1.5.
+  The stage draws the cursor, its clicks, the switches between stills, one zoom and the captions.
+  The same script renders either the video or about 50 key frames (one per scene middle, click
+  and switch). The key frames are the check before the full render.
+- **A test account, connected for real.** The token was made in the form, pasted into clx, and
+  the account was connected and then disconnected. What is secret or personal was replaced in
+  the page before each still:
+  - the email, the account's name, the domain and the account and zone IDs, by fakes;
+  - the token's value in the *Token created* dialog and the curl example, by a fake of the same
+    length. The real value was put back right after the still, for the paste.
+
+  Replace once, without a `MutationObserver`. An observer whose fake still matched the token
+  pattern replaced its own output forever and hung the tab.
+- **Names spelled for the voice.** As words, Chatterbox read "clx" as Calyx, CalX, Kalex or
+  Clay X, "API" as Oppi, and "ID" as "eyed". Spelled "C L X", "A P I" and "I D", every take was
+  heard right. A take is accepted only if Whisper hears the letters as often as the line has
+  them.
+- **Tails.** Seven of sixteen clips ended with a breath or a mumble after a pause. Whisper did not
+  write it down on the whole clip, but on the finished video it wrote "Thank you." and
+  "Much stronger". The check:
+  1. hear the clip cut just before its last pause;
+  2. if that part alone is heard whole, cut the clip there.
+- **The finished video's check has two parts.**
+  - Whisper on the whole audio: every word heard.
+  - The sound itself: no span above -50 dB outside the lines' windows.
+
+  The second part is needed because, after the last line, Whisper wrote paragraphs nobody said,
+  with or without the trailing silence.
+- **Disconnecting leaves the working token** in *Account API tokens*: it cannot delete itself, and
+  clx's notice asks the user to delete it. Clean up after a test connect by hand.

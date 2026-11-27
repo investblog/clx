@@ -1,6 +1,6 @@
 ---
 title: clx — backlog
-updated: 2026-11-12
+updated: 2026-11-27
 ---
 
 # Backlog
@@ -42,6 +42,9 @@ last, or sign-ups would make users whose confirmation e-mail never comes:
       The English one is on YouTube (`JGAe7W49Cgo`); the six other narrated ones were dropped (27.11,
       the owner: the voice is not good enough) and deleted. Any later video is English only, other
       languages get subtitles. Left: the silent loop under the generator's form, linking that video.
+- [ ] The video guide to connecting Cloudflare (27.11, [`demo-video.md`](./demo-video.md#the-cloudflare-connect-guide-27112026)):
+      rendered in English with an .srt. Left: the owner's watch, the upload, and a link from the
+      connect page and /agents.
 - [x] A way to ask for the `api` plan: `/support` in the bot (§17, ADR 0031), named on /agents, /api,
       auth.md, the pricing page and the keys page (19.10).
 - [x] The Telegram bot (§17, ADR 0030): @clxcxbot on `POST /hook/telegram`, live 16.10 (the
