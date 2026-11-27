@@ -219,7 +219,7 @@ export const how: ProductText & { flow: [string, string][] } = {
   sections: [
     {
       h: 'Token samo sa potrebnim pravima',
-      p: 'Napravite jednodnevni bootstrap token preko linka sa šablonom. clx ga pretvara u radni token za taj jedan nalog, koji važi godinu dana, i briše bootstrap token — ili vam kaže da ga opozovete, ako Cloudflare to ne dozvoli. Radni token se čuva šifrovan i ima samo ova prava:',
+      p: 'Napravite bootstrap token u svom Cloudflare nalogu, koji važi do sutra. clx ga pretvara u radni token za taj jedan nalog, koji važi godinu dana, i briše bootstrap token — ili vam kaže da ga opozovete, ako Cloudflare to ne dozvoli. Radni token se čuva šifrovan i ima samo ova prava:',
       points: ['Workers skripte i rute: instalacija workera i njegovih ruta', 'D1: baza workera', 'Čitanje zona: koje domene možete da izaberete', 'Čitanje podešavanja i analitike naloga: naziv naloga i upozorenje pre nego što se kvota potroši'],
     },
     {

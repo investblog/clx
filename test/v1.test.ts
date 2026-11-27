@@ -159,6 +159,20 @@ describe('connecting a Cloudflare account', () => {
     expect(other.body.error.code).toBe('idempotency_conflict');
   });
 
+  // Cloudflare's token form has no "1 day": "Custom, today to tomorrow" ends at 23:59 tomorrow.
+  const longLivedWarned = async () => JSON.stringify((await env.DB.prepare("SELECT data FROM operations WHERE kind = 'connect'").all()).results).includes('bootstrap_long_lived');
+  it('a bootstrap token valid for just under 49 h (Custom, today to tomorrow) connects without the long-lived warning', async () => {
+    fakeCf.bootstrapTtl = 49 * 3_600_000 - 60_000;
+    expect((await connectAs(await session(1))).status).toBe(202);
+    expect(await longLivedWarned()).toBe(false);
+  });
+
+  it('a bootstrap token valid for just over 49 h gets the long-lived warning', async () => {
+    fakeCf.bootstrapTtl = 49 * 3_600_000 + 60_000;
+    expect((await connectAs(await session(1))).status).toBe(202);
+    expect(await longLivedWarned()).toBe(true);
+  });
+
   it('a bad bootstrap token is refused and leaves nothing behind', async () => {
     const r = await connectAs(await session(1), 'k2', { cf_account_id: ACC, bootstrap_token: 'z'.repeat(40) });
     expect(r.body.error.code).toBe('invalid_bootstrap');

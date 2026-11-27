@@ -78,8 +78,8 @@ Why:
 
 ## 3. Connecting a Cloudflare account
 
-1. The user creates a **bootstrap token** from a template link: Account Settings Read + Account API
-   Tokens Edit, valid for one day, and pastes the account ID and the token.
+1. The user creates a **bootstrap token** by hand: Account Settings Read + Account API
+   Tokens Edit, valid until tomorrow (the dashboard's Custom expiry, today to tomorrow), and pastes the account ID and the token.
 2. clx.cx checks it with `GET /accounts/{id}/tokens/verify`, creates a `pending` record (so two
    connections cannot run at once), and gets permission group IDs by name from
    `GET /accounts/{id}/tokens/permission_groups` (this is the catalog of groups, not the rights of
@@ -90,7 +90,7 @@ Why:
    table below; write rights are proven by the install itself (§4), and a 403 there is shown to the
    user. Then the bootstrap token is deleted, retrying until confirmed; if that fails, the user gets
    a mandatory "revoke the token by hand" instruction. The bootstrap token is never stored or
-   logged; if its `expires_on` is later than one day — a warning.
+   logged; if its `expires_on` is more than 49 hours away — a warning (ADR 0049).
 
 | Operation | Endpoint | Right |
 |---|---|---|

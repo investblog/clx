@@ -23,6 +23,9 @@ const TOKEN_TTL = 365 * 86_400_000;
 const LEASE = 120_000;
 /** A pending connect untouched this long has lost its bootstrap token (§15 `bootstrap_lost`). */
 export const BOOTSTRAP_LOST_AFTER = 3_600_000;
+/** A bootstrap token valid longer than this gets the `bootstrap_long_lived` warning. Cloudflare's
+ *  token form has no "1 day": "Custom, today to tomorrow" ends at 23:59 tomorrow, up to 48 h away. */
+export const BOOTSTRAP_LONG_AFTER = 49 * 3_600_000;
 
 interface Group {
   id: string;
@@ -350,7 +353,7 @@ export async function connect(env: Env, p: Principal, cfAccountId: string, boots
     //    catalog ids of the rights by name.
     const verified = await verifyBootstrap(bootstrap, cfAccountId);
     if (verified.status !== 'active') fail(400, 'invalid_bootstrap', 'The bootstrap token is not active.');
-    if (!verified.expires_on || Date.parse(verified.expires_on) - now > 86_400_000 + 3_600_000) data.warnings = ['bootstrap_long_lived'];
+    if (!verified.expires_on || Date.parse(verified.expires_on) - now > BOOTSTRAP_LONG_AFTER) data.warnings = ['bootstrap_long_lived'];
     data.account_name = (await cf<{ name: string }>(bootstrap, 'GET', `/accounts/${cfAccountId}`).catch(bootstrapError)).name;
     const catalog = await cf<Group[]>(bootstrap, 'GET', `/accounts/${cfAccountId}/tokens/permission_groups`).catch(bootstrapError);
     const pick = (names: string[], scope: string) =>

@@ -1,6 +1,6 @@
 ---
 title: clx — Cloudflare behaviour checked live
-updated: 2026-11-08
+updated: 2026-11-27
 ---
 
 # Cloudflare behaviour checked live
@@ -24,6 +24,9 @@ to the token clx actually holds.
 | …but the moment can outlast them, and differ by service: once a new working token read `GET /accounts/{id}` and then answered `…/d1/database` with `401` (code `10000`) through all five retries of `settled()` (~7.5 s, 18:33:19 → 18:33:28 UTC); the connect failed `token_check_failed`. The next run, minutes later, passed. | 08.11.2026, `scripts/probe-install.mjs`, two runs | `settled()`: `401` retried up to 30 s (all checks together) since 08.11.2026 |
 | The creation answer carries the token's `policies`, so its rights can be compared with what was asked. | 05.10.2026 | `rightsMatch()` |
 | `401` = the token is gone; `403` = a right or a plan is missing on one resource. They are never mixed. | 05.10.2026 | `CfError.tokenState` |
+| The dashboard's new settings screen: *Settings* (the sidebar's foot) opens a dialog with **User settings** (its *API credentials → API tokens* are user tokens, not what clx takes) and **Account settings → Account API tokens**. `dash.cloudflare.com/?to=/:account/settings/api-tokens` opens the latter in the dialog; the old `?to=/:account/api-tokens` still answers with the old page. The create form: a name filled in at random, *Start from scratch* with *Entire Account* preset, the rights found by search and ticked *Read*/*Edit* (the review shows Edit as *Write*); searching `Account Settings` lists *Magic Network Monitoring Config* too. | 27.11.2026, dashboard in a browser, a Free account | the connect hints (`ui/i18n`, `site/agents.ts`, the bot) |
+| The token form has no expiry shorter than 7 days: *Custom* is a two-month calendar where today → tomorrow ends at 23:59 tomorrow in the chosen time zone — 24 to 48 h away. | 27.11.2026, same | `BOOTSTRAP_LONG_AFTER` = 49 h in `src/cf/connect.ts` |
+| The account's home page no longer shows the Account ID; a domain's Overview does, on the right, and the dashboard's address always has it (`dash.cloudflare.com/<id>/…`). | 27.11.2026, same | the connect form's Account ID hint |
 
 ## D1 (stage 3)
 

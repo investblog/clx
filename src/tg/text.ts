@@ -5,7 +5,7 @@ import type { Locale } from '../mail-text';
 
 const API = LIMITS.api;
 
-const CF_TOKENS = 'https://dash.cloudflare.com/?to=/:account/api-tokens';
+const CF_TOKENS = 'https://dash.cloudflare.com/?to=/:account/settings/api-tokens';
 
 export interface BotText {
   help: string;
@@ -160,10 +160,10 @@ const en: BotText = {
   askAccountId: `Now the Cloudflare account ID: 32 characters, it is in the dashboard's address (dash.cloudflare.com/<b>&lt;ID&gt;</b>/…). Send it here.`,
   badAccountId: 'An account ID is 32 characters of 0–9 and a–f. Send it once more, or /cancel.',
   askToken:
-    `Last: a bootstrap token. Create it at ${CF_TOKENS} → Create Token → Custom token:\n1. Name: <code>clx bootstrap</code>\n2. Permissions: <code>Account API Tokens</code> — Edit, <code>Account Settings</code> — Read\n3. TTL: until tomorrow\n\nThen send it here. <b>The message stays in this chat's history</b>: I delete it at once, and clx deletes the token in Cloudflare as soon as it has made its own; if that does not work out, I will tell you to revoke it by hand.`,
+    `Last: a bootstrap token. Create it at ${CF_TOKENS} — Settings → <b>Account settings</b> → Account API tokens (not the API tokens under User settings) → Create token → Start from scratch:\n1. Name: any, e.g. <code>clx bootstrap</code>\n2. Permissions: <code>Account API Tokens</code> — Edit, <code>Account Settings</code> — Read\n3. Token expiration: Custom, today to tomorrow → Apply\n4. Review token → Create token\n\nThen send it here. <b>The message stays in this chat's history</b>: I delete it at once, and clx deletes the token in Cloudflare as soon as it has made its own; if that does not work out, I will tell you to revoke it by hand.`,
   connected: (name, state) => `Connected: <b>${name}</b> — ${state}. The worker installs in the background; /accounts shows how it goes.`,
   tokenDeleted: 'The bootstrap token is deleted in Cloudflare.',
-  tokenMayLive: (account) => `<b>The bootstrap token may still be valid.</b> Revoke it by hand: https://dash.cloudflare.com/${account}/api-tokens`,
+  tokenMayLive: (account) => `<b>The bootstrap token may still be valid.</b> Revoke it by hand: https://dash.cloudflare.com/${account}/settings/api-tokens`,
   terms:
     'In short: clx is free on the free plan, and Pro is $9 per 30 days from a prepaid balance (/pay); the counter and the links run in your own Cloudflare account, on its quotas; the counter sets no cookies and keeps no IP addresses; clx.cx keeps only the totals.\n\nThe terms: https://clx.cx/terms\nPrivacy: https://clx.cx/privacy',
   askSupport: 'Write your question in one message: what you did and what went wrong. /cancel to stop.',
@@ -260,10 +260,10 @@ const ru: BotText = {
   askAccountId: `Теперь ID аккаунта Cloudflare: 32 символа, он в адресе панели (dash.cloudflare.com/<b>&lt;ID&gt;</b>/…). Пришлите его сюда.`,
   badAccountId: 'ID аккаунта — 32 символа из 0–9 и a–f. Пришлите ещё раз или /cancel.',
   askToken:
-    `Последнее — bootstrap-токен. Создайте его на ${CF_TOKENS} → Create Token → Custom token:\n1. Имя: <code>clx bootstrap</code>\n2. Права: <code>Account API Tokens</code> — Edit, <code>Account Settings</code> — Read\n3. Срок: до завтра\n\nИ пришлите его сюда. <b>Сообщение останется в истории этого чата</b>: я сразу его удалю, а clx удалит токен в Cloudflare, как только выпустит свой; если это не получится, я скажу отозвать его вручную.`,
+    `Последнее — bootstrap-токен. Создайте его на ${CF_TOKENS} — Settings → <b>Account settings</b> → Account API tokens (не API tokens в User settings) → Create token → Start from scratch:\n1. Имя: любое, например <code>clx bootstrap</code>\n2. Права: <code>Account API Tokens</code> — Edit, <code>Account Settings</code> — Read\n3. Срок (Token expiration): Custom, сегодня и завтра → Apply\n4. Review token → Create token\n\nИ пришлите его сюда. <b>Сообщение останется в истории этого чата</b>: я сразу его удалю, а clx удалит токен в Cloudflare, как только выпустит свой; если это не получится, я скажу отозвать его вручную.`,
   connected: (name, state) => `Подключён: <b>${name}</b> — ${state}. Воркер ставится в фоне; как идёт — /accounts.`,
   tokenDeleted: 'Bootstrap-токен удалён в Cloudflare.',
-  tokenMayLive: (account) => `<b>Bootstrap-токен, возможно, ещё действует.</b> Отзовите его вручную: https://dash.cloudflare.com/${account}/api-tokens`,
+  tokenMayLive: (account) => `<b>Bootstrap-токен, возможно, ещё действует.</b> Отзовите его вручную: https://dash.cloudflare.com/${account}/settings/api-tokens`,
   terms:
     'Коротко: на бесплатном тарифе clx ничего не стоит, Pro — $9 за 30 дней с предоплаченного баланса (/pay); счётчик и ссылки работают в вашем собственном аккаунте Cloudflare, в его квотах; счётчик не ставит кук и не хранит IP-адресов; на clx.cx хранятся только итоги.\n\nУсловия: https://ru.clx.cx/terms\nКонфиденциальность: https://ru.clx.cx/privacy',
   askSupport: 'Напишите вопрос одним сообщением: что делали и что пошло не так. Прервать — /cancel.',

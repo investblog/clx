@@ -370,7 +370,7 @@ describe('the commands', () => {
     fakeCf.failOnce.add('/tokens/verify');
     expect((await say(tg, BOOT)).status).toBe(200);
     expect(last(tg)).toContain('may still be valid');
-    expect(last(tg)).toContain(`https://dash.cloudflare.com/${ACC}/api-tokens`);
+    expect(last(tg)).toContain(`https://dash.cloudflare.com/${ACC}/settings/api-tokens`);
   });
 
   it('/connect: a mailed code first, then the account ID and the token; the token message is deleted', async () => {

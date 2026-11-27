@@ -11,7 +11,7 @@ export const SKILL = {
     "Connect a person's Cloudflare account to clx, add their sites and embed the visit counter, make short links with QR codes and rules, and read visit and click reports through the clx API. Use when asked to count visits or make short links on a domain the person keeps on Cloudflare.",
 };
 
-const CF_TOKENS = 'https://dash.cloudflare.com/?to=/:account/api-tokens';
+const CF_TOKENS = 'https://dash.cloudflare.com/?to=/:account/settings/api-tokens';
 
 /** The body of /agents. */
 export function agentsBody(): string {
@@ -25,10 +25,10 @@ export function agentsBody(): string {
 <li><strong>The Cloudflare account ID</strong> — 32 hex characters, in the dashboard address after <code>dash.cloudflare.com/</code>.</li>
 <li><strong>A bootstrap token</strong>, made by the person in that account. clx uses it within one request to make its own working token, then deletes it. Steps for them:
 <ol>
-<li>Open <a href="${CF_TOKENS}">Manage account → Account API Tokens</a> (Super Administrator role) → Create Token → Start from scratch (custom token).</li>
+<li>Open <a href="${CF_TOKENS}">Settings → Account API tokens</a> (under Account settings, not the User API tokens; Super Administrator role) → Create token → Start from scratch.</li>
 <li>Any name, e.g. <code>clx bootstrap</code>.</li>
 <li>Permissions, scope Entire Account — search for each name alone: <code>Account API Tokens</code> — Edit; <code>Account Settings</code> — Read.</li>
-<li>Expiration: tomorrow. Create the token and hand it to you.</li>
+<li>Token expiration: Custom, today to tomorrow → Apply. Review token → Create token, and hand it to you.</li>
 </ol>
 </li>
 </ol>

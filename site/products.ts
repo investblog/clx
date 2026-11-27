@@ -537,7 +537,7 @@ const HOW: Record<Locale, ProductText & { flow: [string, string][] }> = {
     sections: [
       {
         h: 'A token with only the rights it needs',
-        p: 'You make a one-day bootstrap token from a template link. clx turns it into a working token for that one account, valid for a year, and deletes the bootstrap token — or tells you to revoke it, if Cloudflare would not let it. The working token is stored encrypted and holds only these rights:',
+        p: 'You make a bootstrap token in your Cloudflare account, valid until tomorrow. clx turns it into a working token for that one account, valid for a year, and deletes the bootstrap token — or tells you to revoke it, if Cloudflare would not let it. The working token is stored encrypted and holds only these rights:',
         points: ['Workers scripts and routes: install the worker and its routes', 'D1: the worker’s database', 'Zone read: which domains you can pick', 'Account settings and analytics read: the account’s name, and a warning before a quota runs out'],
       },
       {
@@ -571,7 +571,7 @@ const HOW: Record<Locale, ProductText & { flow: [string, string][] }> = {
     sections: [
       {
         h: 'Токен только с нужными правами',
-        p: 'Вы создаёте суточный bootstrap-токен по ссылке-шаблону. clx делает из него рабочий токен для одного этого аккаунта на год и удаляет bootstrap-токен — или просит отозвать его вручную, если Cloudflare не дал. Рабочий токен хранится зашифрованным, и в нём только эти права:',
+        p: 'Вы создаёте в своём аккаунте Cloudflare bootstrap-токен до завтра. clx делает из него рабочий токен для одного этого аккаунта на год и удаляет bootstrap-токен — или просит отозвать его вручную, если Cloudflare не дал. Рабочий токен хранится зашифрованным, и в нём только эти права:',
         points: ['Скрипты и маршруты Workers — поставить воркер и его маршруты', 'D1 — база воркера', 'Чтение зон — из каких доменов выбирать', 'Чтение настроек и аналитики аккаунта — его название и предупреждение, пока квота не кончилась'],
       },
       {

@@ -22,7 +22,7 @@ export const SCHEMAS: Record<string, { description: string; inputSchema: Record<
     "body": []
   },
   "connect_account": {
-    "description": "Connect a Cloudflare account with a bootstrap token (scope accounts)\n\nThe bootstrap token (Account Settings — Read + Account API Tokens — Edit, which the API names\nWrite; one day) is used\nwithin this request and deleted; it is never stored. The account then goes on to the\ninstall of clx-edge (§4) — poll GET for its state: `installing`, then `ready` once the script,\nits database and cron are in place (seconds; the worker's own confirmation may follow\nminutes later, or never — then `error.warnings` says `not_confirmed`), or `connected` with an `error`.",
+    "description": "Connect a Cloudflare account with a bootstrap token (scope accounts)\n\nThe bootstrap token (Account Settings — Read + Account API Tokens — Edit, which the API names\nWrite; valid until tomorrow) is used\nwithin this request and deleted; it is never stored. The account then goes on to the\ninstall of clx-edge (§4) — poll GET for its state: `installing`, then `ready` once the script,\nits database and cron are in place (seconds; the worker's own confirmation may follow\nminutes later, or never — then `error.warnings` says `not_confirmed`), or `connected` with an `error`.",
     "inputSchema": {
       "type": "object",
       "properties": {

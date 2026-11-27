@@ -10,8 +10,8 @@ import { errorText, label, num, t, warningText, when } from './i18n';
 export type Live = () => boolean;
 export type Tone = 'success' | 'warning' | 'danger' | 'neutral';
 
-const CF_TOKENS = 'https://dash.cloudflare.com/?to=/:account/api-tokens';
-const accountTokens = (cfId: string) => `https://dash.cloudflare.com/${cfId}/api-tokens`;
+const CF_TOKENS = 'https://dash.cloudflare.com/?to=/:account/settings/api-tokens';
+const accountTokens = (cfId: string) => `https://dash.cloudflare.com/${cfId}/settings/api-tokens`;
 
 const STATE_TONE: Record<string, Tone> = { bootstrap_lost: 'danger', connected: 'warning', ready: 'success', permission_error: 'danger', revoked: 'danger', resource_drift: 'danger', no_connection: 'warning' };
 const ADVICE_TONE: Record<string, Tone> = { ok: 'success', upgrade_soon: 'warning', over: 'danger' };

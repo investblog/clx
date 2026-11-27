@@ -52,7 +52,7 @@ const key = `Bearer ${issued.body.key}`;
 
 let boot = null;
 try {
-  // 2. A bootstrap token, as a user would make it: two rights, one day.
+  // 2. A bootstrap token with the two rights a user gives it (the user picks "until tomorrow"; a day here).
   const groups = await cfAdmin('GET', `/accounts/${account}/tokens/permission_groups`);
   const id = (name) => groups.find((g) => g.name === name).id;
   boot = await cfAdmin('POST', `/accounts/${account}/tokens`, {

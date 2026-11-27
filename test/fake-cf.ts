@@ -41,6 +41,8 @@ export const fakeCf = {
   dbSize: 1_000_000,
   /** the account is on Workers Paid: its entitlements list D1's 10 GB a database */
   paid: false,
+  /** how long from now the bootstrap token's `expires_on` is, as verify answers it */
+  bootstrapTtl: 86_400_000,
   /** called when a route is made, before the answer: a concurrent change lands here */
   onRoutePost: null as null | (() => Promise<void>),
   /** called once the route is made, before the answer: a throw is a Worker that died there */
@@ -73,6 +75,7 @@ export const fakeCf = {
 
   reset() {
     this.paid = false;
+    this.bootstrapTtl = 86_400_000;
     this.subdomain = 'acct';
     this.subdomainTaken = 0;
     this.subdomainRace = false;
@@ -334,7 +337,7 @@ async function cloudflare(url: URL, init: RequestInit): Promise<Response> {
     });
   }
   if (!path.startsWith(`/accounts/${ACC}`) && !path.startsWith('/zones')) return no(403);
-  if (path.endsWith('/tokens/verify')) return ok({ id: caller.id, status: 'active', expires_on: new Date(Date.now() + 86_400_000).toISOString() });
+  if (path.endsWith('/tokens/verify')) return ok({ id: caller.id, status: 'active', expires_on: new Date(Date.now() + fakeCf.bootstrapTtl).toISOString() });
   if (path === `/accounts/${ACC}`) return ok({ id: ACC, name: 'Test account' });
   // As the probe of 15.10.2026 saw them: a Free account lists no D1 entitlement, a Paid one 10 GB.
   if (path === `/accounts/${ACC}/entitlements`) {

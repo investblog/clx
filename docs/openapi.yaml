@@ -522,7 +522,7 @@ paths:
       summary: Connect a Cloudflare account with a bootstrap token (scope accounts)
       description: |
         The bootstrap token (Account Settings — Read + Account API Tokens — Edit, which the API names
-        Write; one day) is used
+        Write; valid until tomorrow) is used
         within this request and deleted; it is never stored. The account then goes on to the
         install of clx-edge (§4) — poll GET for its state: `installing`, then `ready` once the script,
         its database and cron are in place (seconds; the worker's own confirmation may follow
