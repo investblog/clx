@@ -108,6 +108,11 @@ describe('the built Serbian pages', () => {
     for (const d of [out, `${out}-ru`]) fs.rmSync(d, { recursive: true, force: true });
   });
 
+  it('the extension has no Serbian page: the footer leads to the English one and says so', () => {
+    const foot = fs.readFileSync(path.join(out, fileFor('/', 'sr')), 'utf8').match(/<footer[\s\S]*<\/footer>/u)![0];
+    expect(foot).toContain('<a href="/qr-code-extension" hreflang="en">Proširenje za pregledač (na engleskom)</a>');
+  });
+
   it('no Cyrillic but the language switch’s own name of Russian; numbers in Latin', () => {
     for (const p of SITE_PAGES.filter((x) => x.locales.includes('sr'))) {
       const html = fs.readFileSync(path.join(out, fileFor(p.slug, 'sr')), 'utf8');

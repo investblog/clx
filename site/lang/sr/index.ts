@@ -109,7 +109,7 @@ const text: MarketingLanguage = {
     },
     nav: { analytics: 'Analitika', links: 'Kratki linkovi', generators: 'Za generatore sajtova', pricing: 'Cene', faq: 'Pitanja', menu: 'Meni' },
     notFound: { title: 'Stranica nije pronađena', text: 'Na clx.cx nema takve stranice.', back: 'Na početnu stranicu' },
-    foot: { start: 'Kako da počnete', how: 'Kako radi', openSource: 'Otvoreni kod', qr: 'Generator QR kodova', company: '301.st', agents: 'Za AI agente', api: 'API', privacy: 'Privatnost (na engleskom)', terms: 'Uslovi korišćenja (na engleskom)', source: 'Izvorni kod', contact: 'Kontakt' },
+    foot: { start: 'Kako da počnete', how: 'Kako radi', openSource: 'Otvoreni kod', qr: 'Generator QR kodova', ext: 'Proširenje za pregledač (na engleskom)', company: '301.st', agents: 'Za AI agente', api: 'API', privacy: 'Privatnost (na engleskom)', terms: 'Uslovi korišćenja (na engleskom)', source: 'Izvorni kod', contact: 'Kontakt' },
   },
   products: { analytics, links, generators, pricing, how, open, start },
   faq: {

@@ -15,7 +15,8 @@ is secondary here: a person who wants a QR code needs no account, no Cloudflare 
 
 **Decision.**
 - **Addresses** (`site/pages.ts`): `/qr-code-generator` in English and Russian (on `ru.clx.cx`),
-  in every footer; `/qr-code-extension` in both (the extension speaks both); `/qr-code-api` in
+  in every footer; `/qr-code-extension` in both (the extension speaks both), in every footer too
+  since 28.11.2026 (until then no page about clx linked to it); `/qr-code-api` in
   English, like `/api`; `/qr-code-privacy` in both, a legal page of its own. The extension's
   `homepage_url`, its links and the stores' privacy URL are to take these addresses in its next
   release; until then it still links to its old site.

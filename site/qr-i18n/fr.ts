@@ -9,7 +9,7 @@ const text: QrLanguage = {
     language: 'Langue',
     inEnglish: 'En anglais',
     nav: { analytics: 'Statistiques', links: 'Liens courts', generators: 'Pour les générateurs de sites', pricing: 'Tarifs', faq: 'Questions', menu: 'Menu' },
-    foot: { start: 'Bien démarrer', how: 'Comment ça marche', openSource: 'Open source', qr: 'Générateur de QR code', company: '301.st', agents: 'Pour les agents IA', api: 'API', privacy: 'Confidentialité', terms: 'Conditions', source: 'Code source', contact: 'Contact' },
+    foot: { start: 'Bien démarrer', how: 'Comment ça marche', openSource: 'Open source', qr: 'Générateur de QR code', ext: 'Extension de navigateur', company: '301.st', agents: 'Pour les agents IA', api: 'API', privacy: 'Confidentialité', terms: 'Conditions', source: 'Code source', contact: 'Contact' },
   },
   generator: {
     title: 'Générateur de QR code SVG gratuit, sans inscription — clx',

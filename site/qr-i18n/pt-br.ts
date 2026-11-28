@@ -11,7 +11,7 @@ const text: QrLanguage = {
     language: 'Idioma',
     inEnglish: 'Em inglês',
     nav: { analytics: 'Análises', links: 'Links curtos', generators: 'Para geradores de sites', pricing: 'Preços', faq: 'Perguntas', menu: 'Menu' },
-    foot: { start: 'Como começar', how: 'Como funciona', openSource: 'Código aberto', qr: 'Gerador de QR code', company: '301.st', agents: 'Para agentes de IA', api: 'API', privacy: 'Privacidade', terms: 'Termos', source: 'Código-fonte', contact: 'Contato' },
+    foot: { start: 'Como começar', how: 'Como funciona', openSource: 'Código aberto', qr: 'Gerador de QR code', ext: 'Extensão para navegador', company: '301.st', agents: 'Para agentes de IA', api: 'API', privacy: 'Privacidade', terms: 'Termos', source: 'Código-fonte', contact: 'Contato' },
   },
   generator: {
     title: 'Gerador de QR code SVG grátis, sem cadastro — clx',

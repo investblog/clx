@@ -721,10 +721,12 @@ describe('generated pages', () => {
     expect([...drawn].sort()).toEqual([...expected].sort());
   });
 
-  it('the QR code tools (ADR 0045): the generator in every footer, its script on its page alone, lengths, nothing inline', () => {
+  it('the QR code tools (ADR 0045): the generator and the extension in every footer, its script on its page alone, lengths, nothing inline', () => {
     for (const l of QR_LOCALES) {
       const html = read(fileFor('/qr-code-generator', l));
-      expect(read(fileFor(l === 'en' || l === 'ru' ? '/' : '/qr-code-generator', l)).match(/<footer[\s\S]*<\/footer>/u)![0]).toContain(`<a href="${pathFor('/qr-code-generator', l)}">`);
+      const foot = read(fileFor(l === 'en' || l === 'ru' ? '/' : '/qr-code-generator', l)).match(/<footer[\s\S]*<\/footer>/u)![0];
+      expect(foot).toContain(`<a href="${pathFor('/qr-code-generator', l)}">`);
+      expect(foot).toContain(`<a href="${pathFor('/qr-code-extension', l)}">`);
       expect(html).toContain('<script src="/qr.js" defer></script>');
       expect(html).toContain('"@type":"WebApplication"');
       // The page shows a code before its script runs: the one the API draws for the sample.
@@ -989,6 +991,8 @@ describe('the Russian host (ADR 0030)', () => {
     expect(read(main, 'sitemap.xml')).toContain('<loc>https://clx.cx/tr/qr-code-privacy</loc>');
     expect(read(ru, 'sitemap.xml')).not.toContain('<loc>https://clx.cx/tr/');
     expect(fs.existsSync(`${ru}/de`)).toBe(false);
+    // The extension in the footer of the Russian host's pages, its own page there a path.
+    for (const f of ['index.html', 'how-it-works.html']) expect(read(ru, f).match(/<footer[\s\S]*<\/footer>/u)![0], f).toContain('<a href="/qr-code-extension">Расширение для браузера</a>');
   });
 
   it('Russian pages live on their host without /ru; links there are paths, to clx.cx whole URLs', () => {

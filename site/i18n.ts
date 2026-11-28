@@ -55,7 +55,7 @@ export interface Strings {
   /** The header's menu: a page's `nav` key → its name; `menu` names the phone's menu button. */
   nav: { analytics: string; links: string; generators: string; pricing: string; faq: string; menu: string };
   notFound: { title: string; text: string; back: string };
-  foot: { start: string; how: string; openSource: string; qr: string; company: string; agents: string; api: string; privacy: string; terms: string; source: string; contact: string };
+  foot: { start: string; how: string; openSource: string; qr: string; ext: string; company: string; agents: string; api: string; privacy: string; terms: string; source: string; contact: string };
 }
 
 const en: Strings = {
@@ -156,7 +156,7 @@ const en: Strings = {
   },
   nav: { analytics: 'Analytics', links: 'Short links', generators: 'For site generators', pricing: 'Pricing', faq: 'Questions', menu: 'Menu' },
   notFound: { title: 'Page not found', text: 'There is no such page on clx.cx.', back: 'To the home page' },
-  foot: { start: 'How to start', how: 'How it works', openSource: 'Open source', qr: 'QR code generator', company: '301.st', agents: 'For AI agents', api: 'API', privacy: 'Privacy', terms: 'Terms', source: 'Source code', contact: 'Contact' },
+  foot: { start: 'How to start', how: 'How it works', openSource: 'Open source', qr: 'QR code generator', ext: 'Browser extension', company: '301.st', agents: 'For AI agents', api: 'API', privacy: 'Privacy', terms: 'Terms', source: 'Source code', contact: 'Contact' },
 };
 
 const ru: Strings = {
@@ -257,7 +257,7 @@ const ru: Strings = {
   },
   nav: { analytics: 'Аналитика', links: 'Короткие ссылки', generators: 'Для генераторов сайтов', pricing: 'Тарифы', faq: 'Вопросы', menu: 'Меню' },
   notFound: { title: 'Страница не найдена', text: 'Такой страницы на clx.cx нет.', back: 'На главную' },
-  foot: { start: 'Как начать', how: 'Как это работает', openSource: 'Открытый код', qr: 'Генератор QR-кодов', company: '301.ru', agents: 'Для ИИ-агентов', api: 'API', privacy: 'Конфиденциальность', terms: 'Условия', source: 'Исходный код', contact: 'Связаться' },
+  foot: { start: 'Как начать', how: 'Как это работает', openSource: 'Открытый код', qr: 'Генератор QR-кодов', ext: 'Расширение для браузера', company: '301.ru', agents: 'Для ИИ-агентов', api: 'API', privacy: 'Конфиденциальность', terms: 'Условия', source: 'Исходный код', contact: 'Связаться' },
 };
 
 /** The site's languages and the marketing ones (ADR 0047, site/lang/). */
