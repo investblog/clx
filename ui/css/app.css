@@ -161,8 +161,11 @@ code.secret{align-self:stretch;display:block;padding:var(--space-2);border-radiu
 
 /* The site's pages (site/): home, legal, 404. */
 .site-main{min-height:60vh}
-/* A link inside running text is underlined, not told apart by colour alone (Lighthouse, link-in-text-block). */
-.site-main p a:not(.btn){text-decoration:underline;text-underline-offset:2px}
+/* A link inside running text is underlined, not told apart by colour alone (Lighthouse, link-in-text-block):
+   no colour is 3:1 from the muted text and 4.5:1 on the dark background at once. The selector outweighs
+   `main a:not(.btn):not(.promo):not(.promo__cta)` above, which turned it off from 11.10 to 28.11. A row of
+   links alone (.see-also) is not running text. */
+.site-main p:not(.see-also) a:not(.btn):not(.promo):not(.promo__cta){text-decoration:underline;text-underline-offset:2px}
 .legal{margin:var(--space-5) 0}
 .legal h2{margin:var(--space-5) 0 var(--space-2)}
 .legal ul{padding-left:var(--space-5)}
