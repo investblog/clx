@@ -1,5 +1,6 @@
 // The product pages' words in Serbian (Latin script, ekavian) — translated from the English in site/products.ts (ADR 0047).
 import type { LinkCard, PricingText, ProductText } from '../../products.ts';
+import type { VideoText } from '../../videos.ts';
 
 export const analytics: ProductText = {
   title: 'Analitika sajta bez kolačića na Cloudflare-u — clx',
@@ -235,7 +236,7 @@ export const how: ProductText & { flow: [string, string][] } = {
       p: 'clx ažurira worker jednim proverenim izdanjem za sve naloge, a pre toga migrira njegovu bazu. Prekid veze uklanja worker, bazu i rute i navodi sve što nije mogao da ukloni; radni token opozivate u Cloudflare-u preko linka koji vam clx da, a zbirni podaci na clx.cx brišu se posle 30 dana ili odmah. Sam opoziv tokena sprečava clx da bilo šta menja; ako sami obrišete clx-edge, brojanje i linkovi odmah prestaju.',
     },
   ],
-  more: [['Otvoreni kod', '/open-source'], ['Cene', '/pricing'], ['Pitanja', '/faq']],
+  more: [['Kako da počnete', '/getting-started'], ['Otvoreni kod', '/open-source'], ['Cene', '/pricing'], ['Pitanja', '/faq']],
   final: 'Isprobajte u svom Cloudflare nalogu',
 };
 
@@ -270,4 +271,32 @@ export const open: ProductText = {
   },
   more: [['Kako clx radi', '/how-it-works'], ['Za generatore sajtova', '/for-site-generators']],
   final: 'Ili koristite clx.cx, besplatno',
+};
+
+// The app is in English (ADR 0047): its names are given as it shows them.
+export const start: ProductText & { video: VideoText } = {
+  title: 'Kako da počnete sa clx-om: povežite Cloudflare — clx',
+  description: 'Registrujte se besplatno, povežite Cloudflare nalog jednim kratkotrajnim tokenom i dodajte prvi sajt ili kratki link: ceo put, korak po korak.',
+  h1: 'Kako da počnete sa clx-om',
+  lead: 'Tri koraka i nekoliko minuta: nalog na clx.cx, vaš Cloudflare nalog povezan jednim kratkotrajnim tokenom i vaš prvi sajt ili kratki link.',
+  start: 'Počnite besplatno',
+  steps: ['Registrujte se', 'Povežite Cloudflare', 'Dodajte sajt ili link'],
+  sections: [
+    {
+      h: '1. Registrujte se',
+      p: 'Imejl i lozinka, zatim link iz imejla koji clx šalje: nalog se povezuje kada je adresa potvrđena. Besplatnom planu nije potrebna kartica: jedan Cloudflare nalog, 10 sajtova, 200 linkova i API ključ.',
+    },
+    {
+      h: '2. Povežite Cloudflare',
+      p: 'U aplikaciji (na engleskom) otvorite Cloudflare accounts → Connect an account: stranica navodi sve korake, a uz svaki naziv je dugme za kopiranje. U svom Cloudflare nalogu napravite token pod Settings → Account API tokens i nalepite ga zajedno sa Account ID-jem. clx iz njega izdaje sopstveni radni token, briše vaš — ili vam kaže da ga opozovete, ako Cloudflare to ne dozvoli — i instalira svoj worker. Tokenu su potrebni:',
+      points: ['Account API Tokens — Edit', 'Account Settings — Read', 'Rok važenja: Custom, od danas do sutra'],
+    },
+    {
+      h: '3. Dodajte sajt ili link',
+      p: 'Ne morate da čekate prvi izveštaj workera. Dodajte sajt i postavite njegov snippet od jednog reda na svoje stranice, ili izaberite svoj domen za kratke linkove i napravite prvi, sa QR kodom. Izveštaj se puni kako posete pristižu.',
+    },
+  ],
+  more: [['Kako clx radi', '/how-it-works'], ['Cene', '/pricing'], ['Pitanja', '/faq']],
+  final: 'Vaš Cloudflare nalog broji posete za nekoliko minuta',
+  video: { alt: 'Video: povezivanje Cloudflare naloga sa clx-om, korak po korak', note: 'Povezivanje Cloudflare-a korak po korak · na YouTube-u, na engleskom' },
 };

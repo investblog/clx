@@ -11,6 +11,7 @@ import { API, EXTENSION_NAME, MAX_DATA, PRESETS, svgFor } from './qr-core.ts';
 import { QR_TEXT } from './qr-i18n/index.ts';
 import type { ExtensionText, GeneratorText } from './qr-text.ts';
 import { pagePathFor, pathFor } from './urls.ts';
+import { VIDEOS, videoLink } from './videos.ts';
 /** Its listings, by store id (the slugs carry the old name and may stay): the browser, its icon in
  *  /icons.svg, the store's name and the listing. No Opera: its store takes no new extensions. */
 const STORES: { browser: string; icon: string; store: string; url: string }[] = [
@@ -242,6 +243,7 @@ const EXTENSION: Record<Exclude<PageLocale, MarketingLocale>, ExtensionText> = {
     policy: 'privacy of the QR tools',
     api: 'The QR code API it links to:',
     also: [['QR code generator on the web', '/qr-code-generator']] as [string, string][],
+    video: { alt: 'Video: the extension at work, in under a minute', note: 'On YouTube · in English' },
   },
   ru: {
     title: 'Расширение для браузера: генератор QR-кодов — clx',
@@ -259,6 +261,7 @@ const EXTENSION: Record<Exclude<PageLocale, MarketingLocale>, ExtensionText> = {
     policy: 'конфиденциальность QR-инструментов',
     api: 'API, на который ведут его ссылки:',
     also: [['Генератор QR-кодов на сайте', '/qr-code-generator']] as [string, string][],
+    video: { alt: 'Видео: расширение в работе, меньше минуты', note: 'На YouTube · на английском' },
   },
   de: QR_TEXT.de.extension,
   es: QR_TEXT.es.extension,
@@ -274,6 +277,7 @@ export function extensionPage(locale: PageLocale): Page {
   const body = `<article class="doc">
 <h1>${escapeHtml(EXTENSION_NAME)}</h1>
 <p class="lead">${escapeHtml(x.lead)}</p>
+${videoLink(VIDEOS.extension, x.video, 'video--aside')}
 <h2>${escapeHtml(x.install)}</h2>
 <p class="actions">${stores}</p>
 ${x.blocks.map(([h, items]) => `<h2>${escapeHtml(h)}</h2>\n<ul>${items.map((i) => `<li>${escapeHtml(i)}</li>`).join('')}</ul>`).join('\n')}

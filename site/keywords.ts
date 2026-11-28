@@ -58,6 +58,10 @@ export const KEYWORDS: Record<string, Partial<Record<PageLocale, PageKeywords>>>
     en: { primary: 'Cloudflare redirect manager with analytics', keywords: ['redirect platform and traffic stats', 'edge redirects with click stats', 'traffic distribution and site analytics'], tags: ['comparison', 'redirects'] },
     ru: { primary: 'менеджер редиректов на Cloudflare', keywords: ['301 редирект и статистика', 'редиректы и учет визитов', 'управление редиректами с аналитикой'], tags: ['сравнение', 'редиректы'] },
   },
+  '/getting-started': {
+    en: { primary: 'getting started with clx', keywords: ['connect a Cloudflare account', 'Cloudflare API token setup', 'first website counter in minutes'], tags: ['getting started', 'Cloudflare'] },
+    ru: { primary: 'как начать работу с clx', keywords: ['подключение аккаунта Cloudflare', 'токен API Cloudflare', 'первый счетчик за минуты'], tags: ['начало работы', 'Cloudflare'] },
+  },
   '/how-it-works': {
     en: { primary: 'analytics on your own Cloudflare', keywords: ['page views on Cloudflare Workers', 'Cloudflare web analytics alternative', 'visit data in your own database'], tags: ['platform', 'analytics'] },
     ru: { primary: 'аналитика в вашем Cloudflare', keywords: ['статистика на Cloudflare Workers', 'данные посещений в вашей базе', 'устройство счетчика clx'], tags: ['платформа', 'аналитика'] },

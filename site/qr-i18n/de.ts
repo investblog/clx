@@ -9,7 +9,7 @@ const text: QrLanguage = {
     language: 'Sprache',
     inEnglish: 'Auf Englisch',
     nav: { analytics: 'Webanalyse', links: 'Kurzlinks', generators: 'Für Website-Generatoren', pricing: 'Preise', faq: 'Fragen', menu: 'Menü' },
-    foot: { how: 'So funktioniert’s', openSource: 'Open Source', qr: 'QR-Code-Generator', company: '301.st', agents: 'Für KI-Agenten', api: 'API', privacy: 'Datenschutz', terms: 'Nutzungsbedingungen', source: 'Quellcode', contact: 'Kontakt' },
+    foot: { start: 'Erste Schritte', how: 'So funktioniert’s', openSource: 'Open Source', qr: 'QR-Code-Generator', company: '301.st', agents: 'Für KI-Agenten', api: 'API', privacy: 'Datenschutz', terms: 'Nutzungsbedingungen', source: 'Quellcode', contact: 'Kontakt' },
   },
   generator: {
     title: 'SVG-QR-Code-Generator kostenlos, ohne Anmeldung — clx',
@@ -58,6 +58,7 @@ const text: QrLanguage = {
     policy: 'Datenschutz der QR-Code-Tools',
     api: 'Die QR-Code-API, auf die ihre Links verweisen:',
     also: [['QR-Code-Generator im Web', '/qr-code-generator']],
+    video: { alt: 'Video: die Erweiterung in Aktion, in unter einer Minute', note: 'Auf YouTube · auf Englisch' },
   },
   keywords: {
     generator: {

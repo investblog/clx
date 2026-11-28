@@ -12,7 +12,7 @@ import { ALL_LOCALES, LOCALES, ORIGIN, QR_LOCALES, REPO, SITE_PAGES, contentLoca
 import { STRINGS } from './i18n.ts';
 import { home } from './home.ts';
 import { faqGroups, faqPage } from './faq.ts';
-import { analyticsPage, generatorsPage, howPage, linksPage, openSourcePage, pricingPage } from './products.ts';
+import { analyticsPage, generatorsPage, howPage, linksPage, openSourcePage, pricingPage, startPage } from './products.ts';
 import { bitlyPage, clckPage, liveinternetPage, parentPage, plausiblePage } from './compare.ts';
 import { apiPage as qrApiPage, extensionPage, generatorPage, generatorQuestions } from './qr-pages.ts';
 import { KEYWORDS } from './keywords.ts';
@@ -41,7 +41,7 @@ function notFound(locale: ContentLocale): { title: string; body: string } {
   return { title: `${s.title} — clx`, body: `<section class="narrow">\n<h1 class="h3">${escapeHtml(s.title)}</h1>\n<p>${escapeHtml(s.text)}</p>\n<p><a href="${pathFor('/', locale)}">${escapeHtml(s.back)}</a></p>\n</section>` };
 }
 
-const PRODUCT_PAGES: Record<string, (locale: ContentLocale) => { title: string; description: string; body: string }> = { '/analytics': analyticsPage, '/short-links': linksPage, '/for-site-generators': generatorsPage, '/pricing': pricingPage, '/faq': faqPage, '/how-it-works': howPage, '/open-source': openSourcePage };
+const PRODUCT_PAGES: Record<string, (locale: ContentLocale) => { title: string; description: string; body: string }> = { '/analytics': analyticsPage, '/short-links': linksPage, '/for-site-generators': generatorsPage, '/pricing': pricingPage, '/faq': faqPage, '/how-it-works': howPage, '/open-source': openSourcePage, '/getting-started': startPage };
 // The comparison pages have one language each (site/pages.ts).
 const COMPARE_PAGES: Record<string, () => { title: string; description: string; body: string }> = { '/bitly-alternative': bitlyPage, '/plausible-alternative': plausiblePage, '/clck-alternative': clckPage, '/liveinternet-alternative': liveinternetPage };
 const PARENT_PAGES: Record<string, (locale: Locale) => { title: string; description: string; body: string }> = { '/vs-301': parentPage };

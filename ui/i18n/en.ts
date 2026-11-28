@@ -142,6 +142,7 @@ export const en: Dict = {
     settingsRead: ' — level Read',
     expiry: 'Token expiration — Custom, today to tomorrow, then Apply: the token is needed for a few minutes, clx deletes it itself.',
     create: 'Review token → Create token. Copy the token and paste it below.',
+    guide: 'How to start with clx, step by step →',
   },
   account: {
     back: '← Accounts',

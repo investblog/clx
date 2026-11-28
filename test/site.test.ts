@@ -177,6 +177,27 @@ describe('generated pages', () => {
     }
   });
 
+  it('guide videos (ADR 0050): our own poster linking to YouTube, never a link without an id, nothing loaded from YouTube', async () => {
+    const { VIDEOS } = await import('../site/videos.ts');
+    for (const v of Object.values(VIDEOS)) expect(fs.statSync(`public${v.poster}`).size, v.poster).toBeGreaterThan(10_000);
+    const ext = `<a class="video__link" href="https://www.youtube.com/watch?v=${VIDEOS.extension.id}" target="_blank" rel="noopener"><img class="video__poster" src="${VIDEOS.extension.poster}"`;
+    for (const l of QR_LOCALES) expect(read(fileFor('/qr-code-extension', l)), l).toContain(ext);
+    for (const p of SITE_PAGES.filter((x) => !x.legal))
+      for (const l of p.locales) {
+        const html = read(fileFor(p.slug, l));
+        // No embed and no image from YouTube: the CSP allows neither, and a visitor's first request
+        // to Google is their click.
+        expect(html, `${l}${p.slug}`).not.toMatch(/<iframe|src="https:\/\/[^"]*(youtube|ytimg)/u);
+        for (const [, id] of html.matchAll(/youtube\.com\/watch\?v=([^"&]*)/gu)) expect(id, `${l}${p.slug}`).toMatch(/^[\w-]{11}$/u);
+      }
+    // The connect video shows on /getting-started exactly when it has an id; the page reads whole without it.
+    for (const l of ['en', 'ru', 'sr'] as const) {
+      const html = read(fileFor('/getting-started', l));
+      expect(html.includes('class="video video--hero"'), l).toBe(Boolean(VIDEOS.connect.id));
+      expect(html, l).toContain('Account API Tokens — Edit');
+    }
+  });
+
   it('internal links: every indexed page but the home page and the legal ones is linked from the text of another page of its language', () => {
     const mains = new Map<string, string>();
     for (const p of SITE_PAGES.filter((x) => x.indexed)) for (const l of p.locales) mains.set(pathFor(p.slug, l), read(fileFor(p.slug, l)).match(/<main[\s\S]*?<\/main>/u)![0]);

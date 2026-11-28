@@ -6,7 +6,7 @@
 // English and says so. Machine-translated against the English; a native reader is welcome.
 import { EXTENSION_NAME, MAX_DATA } from '../../qr-core.ts';
 import type { MarketingLanguage } from '../index.ts';
-import { analytics, generators, how, links, open, pricing } from './products.ts';
+import { analytics, generators, how, links, open, pricing, start } from './products.ts';
 
 const n = (v: number) => v.toLocaleString('sr-Latn');
 
@@ -109,9 +109,9 @@ const text: MarketingLanguage = {
     },
     nav: { analytics: 'Analitika', links: 'Kratki linkovi', generators: 'Za generatore sajtova', pricing: 'Cene', faq: 'Pitanja', menu: 'Meni' },
     notFound: { title: 'Stranica nije pronađena', text: 'Na clx.cx nema takve stranice.', back: 'Na početnu stranicu' },
-    foot: { how: 'Kako radi', openSource: 'Otvoreni kod', qr: 'Generator QR kodova', company: '301.st', agents: 'Za AI agente', api: 'API', privacy: 'Privatnost (na engleskom)', terms: 'Uslovi korišćenja (na engleskom)', source: 'Izvorni kod', contact: 'Kontakt' },
+    foot: { start: 'Kako da počnete', how: 'Kako radi', openSource: 'Otvoreni kod', qr: 'Generator QR kodova', company: '301.st', agents: 'Za AI agente', api: 'API', privacy: 'Privatnost (na engleskom)', terms: 'Uslovi korišćenja (na engleskom)', source: 'Izvorni kod', contact: 'Kontakt' },
   },
-  products: { analytics, links, generators, pricing, how, open },
+  products: { analytics, links, generators, pricing, how, open, start },
   faq: {
     title: 'Pitanja o clx-u — analitika i kratki linkovi',
     description: 'Odgovori o clx-u: šta pravi u vašem Cloudflare nalogu, kako rade brojač bez kolačića i kratki linkovi, API za generatore sajtova i planovi.',
@@ -177,6 +177,7 @@ const text: MarketingLanguage = {
     '/for-site-generators': { primary: 'analitika za generatore sajtova', keywords: ['poseban brojač za svaki sajt', 'API statistike za generisane sajtove', 'analitika za mnogo sajtova'], tags: ['generatori sajtova', 'analitika'] },
     '/pricing': { primary: 'besplatna veb analitika', keywords: ['cene clx planova', 'besplatno skraćivanje linkova', 'cene analitike i linkova'], tags: ['cene'] },
     '/faq': { primary: 'pitanja o analitici sajta', keywords: ['odgovori o kratkim linkovima', 'clx pomoć', 'postavljanje brojača na sajt'], tags: ['pomoć'] },
+    '/getting-started': { primary: 'početak rada sa clx-om', keywords: ['povezivanje Cloudflare naloga', 'Cloudflare API token za clx', 'prvi brojač poseta za nekoliko minuta'], tags: ['početak', 'Cloudflare'] },
     '/how-it-works': { primary: 'analitika na vašem Cloudflare nalogu', keywords: ['pregledi stranica na Cloudflare Workers', 'podaci o posetama u vašoj bazi', 'kako radi clx brojač'], tags: ['platforma', 'analitika'] },
     '/open-source': { primary: 'skraćivač linkova otvorenog koda', keywords: ['analitika sajta otvorenog koda', 'clx izvorni kod', 'licenca AGPL za analitiku'], tags: ['otvoreni kod'] },
     '/qr-code-generator': { primary: 'besplatni SVG generator QR kodova', keywords: ['generator QR kodova onlajn', 'QR kod bez registracije', 'vektorski QR kod', 'QR kod za slanje linka na telefon'], tags: ['QR kodovi', 'alati'] },

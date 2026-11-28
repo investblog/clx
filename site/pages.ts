@@ -70,7 +70,7 @@ export interface PageDef {
   slug: string;
   locales: readonly PageLocale[];
   /** Key in `Strings.foot`: the page is linked from the footer. */
-  foot?: 'how' | 'openSource' | 'qr' | 'agents' | 'api' | 'privacy' | 'terms';
+  foot?: 'start' | 'how' | 'openSource' | 'qr' | 'agents' | 'api' | 'privacy' | 'terms';
   /** Key in `Strings.nav`: the page is in the header's menu, in the table's order. */
   nav?: 'analytics' | 'links' | 'generators' | 'pricing' | 'faq';
   /** A comparison page (site/compare.ts), linked from the footer of each language under that
@@ -101,7 +101,9 @@ export const SITE_PAGES: readonly PageDef[] = [
   { slug: '/liveinternet-alternative', locales: ['ru'], compare: { ru: 'Вместо LiveInternet' }, indexed: true, priority: 0.6, changefreq: 'monthly' },
   // The parent service: not a rival, in both languages, its banner and links allowed (ADR 0018).
   { slug: '/vs-301', locales: ALL_LOCALES, compare: { en: 'clx and 301.st', ru: 'clx и 301.ru' }, indexed: true, priority: 0.6, changefreq: 'monthly' },
-  // How it runs and the code, from the footer (site/products.ts).
+  // How to start, how it runs and the code, from the footer (site/products.ts); how to start carries
+  // the Cloudflare connect video (site/videos.ts, ADR 0050).
+  { slug: '/getting-started', locales: CONTENT_LOCALES, foot: 'start', indexed: true, priority: 0.8, changefreq: 'monthly' },
   { slug: '/how-it-works', locales: CONTENT_LOCALES, foot: 'how', indexed: true, priority: 0.7, changefreq: 'monthly' },
   { slug: '/open-source', locales: CONTENT_LOCALES, foot: 'openSource', indexed: true, priority: 0.6, changefreq: 'monthly' },
   // The free QR code generator and its API on qr.clx.cx (site/qr-pages.ts, ADRs 0044–0046): the
@@ -123,7 +125,7 @@ export const SITE_PAGES: readonly PageDef[] = [
 ];
 
 /** Hand-written files in public/ every build needs (the rest is generated). */
-export const STATIC_FILES: readonly string[] = ['_headers', 'favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'icons.svg', 'sitemap.xsl', 'theme.js', 'fonts/onest-latin.woff2', 'fonts/onest-latin-ext.woff2', 'fonts/onest-cyrillic.woff2', 'fonts/OFL.txt'];
+export const STATIC_FILES: readonly string[] = ['_headers', 'favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'icons.svg', 'sitemap.xsl', 'theme.js', 'fonts/onest-latin.woff2', 'fonts/onest-latin-ext.woff2', 'fonts/onest-cyrillic.woff2', 'fonts/OFL.txt', 'video/qr-extension.jpg', 'video/connect-cloudflare.jpg'];
 
 /** The footer of a language: its own pages, and the English-only ones (the agent docs) in English; a
  *  QR-only language has every footer page, those it lacks in English. */

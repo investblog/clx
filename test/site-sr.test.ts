@@ -47,7 +47,7 @@ const LEGIT_DJ = /^(?:p?odj|nadja[čc]|adjektiv|adjunkt)/i;
 describe('the Serbian texts (ADR 0047)', () => {
   it('Serbian stays on the pages about clx and the QR code generator', () => {
     // Easy to drop from the table and lose from production with the next deploy, unlike the texts.
-    const pages = ['/', '/analytics', '/short-links', '/for-site-generators', '/pricing', '/faq', '/how-it-works', '/open-source', '/qr-code-generator', '/404'];
+    const pages = ['/', '/analytics', '/short-links', '/for-site-generators', '/pricing', '/faq', '/getting-started', '/how-it-works', '/open-source', '/qr-code-generator', '/404'];
     expect(SITE_PAGES.filter((p) => p.locales.includes('sr')).map((p) => p.slug).sort()).toEqual([...pages].sort());
     expect(CONTENT_LOCALES).toContain('sr');
     expect(GENERATOR_LOCALES).toContain('sr');

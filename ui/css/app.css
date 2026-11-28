@@ -385,3 +385,21 @@ a.promo:hover .promo__cta,.promo__cta:hover{background:var(--promo-cta-bg-hover)
 .qr-tool__code{min-height:2.6em;margin:var(--space-1) 0;padding:var(--space-2) var(--space-3);border-radius:var(--radius-xs);background:var(--bg-soft);font:12px/1.5 var(--font-mono);word-break:break-all}
 .doc .table-wrap{overflow-x:auto}
 @media (max-width:720px){.qr-tool,.qr-tool__options{grid-template-columns:minmax(0,1fr)}.qr-tool{padding:var(--space-4)}.qr-hero__buttons{display:none}}
+/* A guide video (site/videos.ts, ADR 0050): our own poster linking to YouTube, nothing loaded from there. */
+.video{margin:var(--space-4) 0}
+.video__link{position:relative;display:block;overflow:hidden;border:1px solid var(--border-subtle);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);background:#0b0b0f}
+.video__poster{display:block;width:100%;height:auto}
+.video__play{position:absolute;left:var(--space-3);bottom:var(--space-3);width:56px;height:56px;border-radius:50%;background:color-mix(in srgb,var(--primary) 88%,transparent);box-shadow:var(--shadow-md);transition:transform .15s}
+.video__play::after{content:"";position:absolute;top:50%;left:50%;margin:-10px 0 0 -6px;border-style:solid;border-width:10px 0 10px 17px;border-color:transparent transparent transparent #fff}
+.video__link:hover .video__play{transform:scale(1.08)}
+.video__link:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.video__length{position:absolute;right:var(--space-2);bottom:var(--space-2);padding:1px var(--space-2);border-radius:var(--radius-xs);background:rgba(0,0,0,.72);color:#fff;font-size:var(--fs-xs);font-variant-numeric:tabular-nums}
+.video__note{margin-top:var(--space-2);font-size:var(--fs-sm);color:var(--text-muted)}
+.video--hero{max-width:880px;margin:0 auto}
+/* The play mark sits in a corner: the poster's middle is the video's title. */
+.video--hero .video__play{width:64px;height:64px}
+.video--aside{max-width:520px}
+.video--aside .video__play{left:var(--space-2);bottom:var(--space-2);width:40px;height:40px}
+.video--aside .video__play::after{margin:-7px 0 0 -4px;border-width:7px 0 7px 12px}
+/* Beside a doc (820 px), in main's empty right part (1200 px less its gutters): 820 + 32 + 280 = 1132. */
+@media (min-width:1220px){.doc .video--aside{float:right;width:280px;margin:0 -312px 0 0}}

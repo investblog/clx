@@ -1,6 +1,6 @@
 ---
 title: clx — backlog
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 
 # Backlog
@@ -41,10 +41,13 @@ last, or sign-ups would make users whose confirmation e-mail never comes:
 - [ ] The extension's demo video (13.11; how, and what went wrong: [`demo-video.md`](./demo-video.md)).
       The English one is on YouTube (`JGAe7W49Cgo`); the six other narrated ones were dropped (27.11,
       the owner: the voice is not good enough) and deleted. Any later video is English only, other
-      languages get subtitles. Left: the silent loop under the generator's form, linking that video.
+      languages get subtitles. On `/qr-code-extension` as a poster linking to YouTube (28.11, ADR 0050);
+      subtitles in its six other languages made from the extension's own words, for the owner to add
+      on YouTube. Left: the silent loop under the generator's form, linking that video.
 - [ ] The video guide to connecting Cloudflare (27.11, [`demo-video.md`](./demo-video.md#the-cloudflare-connect-guide-27112026)):
-      rendered in English with an .srt. Left: the owner's watch, the upload, and a link from the
-      connect page and /agents.
+      watched by the owner (clicks moved onto the text); `/getting-started` in en/ru/sr carries it,
+      linked from every footer, `/how-it-works` and the app's connect page (28.11, ADR 0050). Left: the
+      owner's upload with the ru and sr subtitles, then its id in `site/videos.ts` and a deploy.
 - [x] A way to ask for the `api` plan: `/support` in the bot (§17, ADR 0031), named on /agents, /api,
       auth.md, the pricing page and the keys page (19.10).
 - [x] The Telegram bot (§17, ADR 0030): @clxcxbot on `POST /hook/telegram`, live 16.10 (the

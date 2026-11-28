@@ -4,7 +4,8 @@ import { ApiError, call, SignedOut, type Account, type Key, type Me } from './ap
 import { busy, pageBusy } from './busy';
 import { askConfirm, openDrawer, showSecret } from './dialog';
 import { copyButton, h } from './dom';
-import { errorText, label, num, t, warningText, when } from './i18n';
+import { errorText, label, locale, num, t, warningText, when } from './i18n';
+import { urlFor } from '../site/urls.ts';
 
 /** Whether the page that drew this is still the one on screen (a newer route bumps it). */
 export type Live = () => boolean;
@@ -173,6 +174,8 @@ export function connectPage(go: (hash: string) => void): HTMLElement {
     { class: 'narrow' },
     h('p', {}, h('a', { href: '#/' }, t.account.back)),
     h('h2', {}, c.title),
+    // The site's guide to the whole path, with the video of these steps (site/videos.ts, ADR 0050).
+    h('p', {}, h('a', { href: urlFor('/getting-started', locale), target: '_blank', rel: 'noopener' }, c.guide)),
     // Step by step, one value per copy button — what goes into Cloudflare's search box and only that
     // (catchall.in's lesson: a whole "A:Read, B:Edit" line pasted into the search finds nothing).
     h(

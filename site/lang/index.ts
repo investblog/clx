@@ -9,6 +9,7 @@ import { MARKETING_LOCALES, type ContentLocale, type Locale, type MarketingLocal
 import type { LinkCard, PricingText, ProductText } from '../products.ts';
 import type { PromoCopy } from '../promo.ts';
 import type { GeneratorText } from '../qr-text.ts';
+import type { VideoText } from '../videos.ts';
 import sr from './sr/index.ts';
 
 export interface MarketingLanguage {
@@ -22,6 +23,7 @@ export interface MarketingLanguage {
     pricing: PricingText;
     how: ProductText & { flow: [string, string][] };
     open: ProductText;
+    start: ProductText & { video: VideoText };
   };
   faq: FaqText;
   /** /qr-code-generator; its links to the extension, the API and the policy lead to English. */

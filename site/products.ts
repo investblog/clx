@@ -13,6 +13,7 @@ import { byLocale } from './lang/index.ts';
 import { siteLocaleOf, type ContentLocale, type Locale } from './pages.ts';
 import { finalBlock } from './promo.ts';
 import { authPathFor } from './urls.ts';
+import { VIDEOS, videoLink, type VideoText } from './videos.ts';
 
 export interface ProductText {
   title: string;
@@ -553,7 +554,7 @@ const HOW: Record<Locale, ProductText & { flow: [string, string][] }> = {
         p: 'clx updates the worker with one checked release for every account, migrating its database first. Disconnecting removes the worker, the database and the routes and lists anything it could not; the working token you revoke in Cloudflare from the link clx gives, and the totals on clx.cx are deleted after 30 days, or at once. Revoking the token alone stops clx from changing anything; deleting clx-edge yourself stops the counting and the links at once.',
       },
     ],
-    more: [['Open source', '/open-source'], ['Pricing', '/pricing'], ['Questions', '/faq']],
+    more: [['How to start', '/getting-started'], ['Open source', '/open-source'], ['Pricing', '/pricing'], ['Questions', '/faq']],
     final: 'See it in your own Cloudflare account',
   },
   ru: {
@@ -587,8 +588,66 @@ const HOW: Record<Locale, ProductText & { flow: [string, string][] }> = {
         p: 'clx обновляет воркер одним проверенным выпуском для всех аккаунтов, сначала обновляя схему его базы. Отключение удаляет воркер, базу и маршруты и перечисляет, что удалить не удалось; рабочий токен вы отзываете в Cloudflare по ссылке от clx, а итоги на clx.cx удаляются через 30 дней или сразу. Один отзыв токена не даёт clx ничего менять; удалите clx-edge сами — и подсчёт и ссылки остановятся сразу.',
       },
     ],
-    more: [['Открытый код', '/open-source'], ['Тарифы', '/pricing'], ['Вопросы', '/faq']],
+    more: [['Как начать работу', '/getting-started'], ['Открытый код', '/open-source'], ['Тарифы', '/pricing'], ['Вопросы', '/faq']],
     final: 'Посмотрите, как это работает, в своём аккаунте',
+  },
+};
+
+/** /getting-started: sign up, connect Cloudflare, add a site or a link (ADR 0050). The token's steps
+ *  are not repeated here — the app's connect page lists them (ui/i18n) — only the two rights and the
+ *  expiry; the video shows them, once it has its YouTube id (site/videos.ts). */
+const START: Record<Locale, ProductText & { video: VideoText }> = {
+  en: {
+    title: 'How to start with clx: connect Cloudflare — clx',
+    description: 'Sign up free, connect your Cloudflare account with one short-lived token, then add your first site or short link: the whole path, step by step.',
+    h1: 'How to start with clx',
+    lead: 'Three steps and a few minutes: an account on clx.cx, your Cloudflare account connected with one short-lived token, and your first site or short link.',
+    start: 'Start free',
+    steps: ['Sign up', 'Connect Cloudflare', 'Add a site or a link'],
+    sections: [
+      {
+        h: '1. Sign up',
+        p: 'An email and a password, then the link clx e-mails you: an account connects once the address is confirmed. The free plan needs no card: one Cloudflare account, 10 sites, 200 links and an API key.',
+      },
+      {
+        h: '2. Connect Cloudflare',
+        p: 'In the app open Cloudflare accounts → Connect an account: the page lists every step and has a copy button for each name. In your Cloudflare account you make a token under Settings → Account API tokens and paste it with your Account ID. clx issues its own working token from it, deletes yours — or asks you to revoke it, if Cloudflare would not let it — and installs its worker. The token needs:',
+        points: ['Account API Tokens — Edit', 'Account Settings — Read', 'Expiration: Custom, today to tomorrow'],
+      },
+      {
+        h: '3. Add a site or a link',
+        p: 'No need to wait for the worker’s first report. Add a site and put its one-line snippet into your pages, or pick a domain of yours for short links and make the first one, with its QR code. The report fills as visits come in.',
+      },
+    ],
+    more: [['How it works', '/how-it-works'], ['Pricing', '/pricing'], ['Questions', '/faq']],
+    final: 'Your own Cloudflare account, counting in minutes',
+    video: { alt: 'Video: connecting a Cloudflare account to clx, step by step', note: 'Connecting Cloudflare, step by step · on YouTube, in English' },
+  },
+  ru: {
+    title: 'Как начать работу с clx: подключение Cloudflare — clx',
+    description: 'Зарегистрируйтесь бесплатно, подключите аккаунт Cloudflare одним короткоживущим токеном и добавьте первый сайт или короткую ссылку — весь путь по шагам.',
+    h1: 'Как начать работу с clx',
+    lead: 'Три шага и несколько минут: аккаунт на clx.cx, ваш аккаунт Cloudflare, подключённый одним короткоживущим токеном, и первый сайт или короткая ссылка.',
+    start: 'Начать бесплатно',
+    steps: ['Регистрация', 'Подключите Cloudflare', 'Добавьте сайт или ссылку'],
+    sections: [
+      {
+        h: '1. Регистрация',
+        p: 'Почта и пароль, затем ссылка из письма clx: аккаунт Cloudflare подключается, когда адрес подтверждён. Бесплатному тарифу карта не нужна: один аккаунт Cloudflare, 10 сайтов, 200 ссылок и API-ключ.',
+      },
+      {
+        h: '2. Подключите Cloudflare',
+        p: 'В кабинете откройте «Аккаунты Cloudflare» → «Подключить аккаунт»: там перечислены все шаги, у каждого названия — кнопка копирования. В своём аккаунте Cloudflare вы создаёте токен в Settings → Account API tokens и вставляете его вместе с Account ID. clx выпускает из него свой рабочий токен, удаляет ваш — или просит отозвать его вручную, если Cloudflare не дал его удалить, — и ставит свой воркер. Токену нужны:',
+        points: ['Account API Tokens — Edit', 'Account Settings — Read', 'Срок: Custom, в календаре сегодня и завтра'],
+      },
+      {
+        h: '3. Добавьте сайт или ссылку',
+        p: 'Ждать первого отчёта воркера не нужно. Добавьте сайт и вставьте его однострочный сниппет в страницы — или выберите свой домен для коротких ссылок и создайте первую, с QR-кодом. Отчёт наполняется по мере посещений.',
+      },
+    ],
+    more: [['Как это работает', '/how-it-works'], ['Тарифы', '/pricing'], ['Вопросы', '/faq']],
+    final: 'Ваш аккаунт Cloudflare начнёт считать через несколько минут',
+    video: { alt: 'Видео: подключение аккаунта Cloudflare к clx по шагам', note: 'Подключение Cloudflare по шагам · на YouTube, на английском' },
   },
 };
 
@@ -723,6 +782,7 @@ export const PRODUCTS = {
   pricing: byLocale(PRICING, (t) => t.products.pricing),
   how: byLocale(HOW, (t) => t.products.how),
   open: byLocale(OPEN, (t) => t.products.open),
+  start: byLocale(START, (t) => t.products.start),
 };
 
 export const analyticsPage = (locale: ContentLocale) => page(locale, PRODUCTS.analytics[locale], demoReport(locale, 'pages'));
@@ -731,6 +791,7 @@ export const generatorsPage = (locale: ContentLocale) => page(locale, PRODUCTS.g
 export const pricingPage = (locale: ContentLocale) => page(locale, PRODUCTS.pricing[locale], plansBlock(PRODUCTS.pricing[locale]));
 export const howPage = (locale: ContentLocale) => page(locale, PRODUCTS.how[locale], flow(PRODUCTS.how[locale].flow));
 export const openSourcePage = (locale: ContentLocale) => page(locale, PRODUCTS.open[locale], '');
+export const startPage = (locale: ContentLocale) => page(locale, PRODUCTS.start[locale], videoLink(VIDEOS.connect, PRODUCTS.start[locale].video, 'video--hero'));
 
 /** The questions of each page, for /faq (site/faq.ts): one source, so a page and /faq cannot differ. */
 export const pageQuestions = (locale: ContentLocale) => ({

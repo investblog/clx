@@ -3,6 +3,7 @@
 // Every language has every key: a missing one fails `tsc`, never falls back to English silently.
 import type { Strings } from './i18n.ts';
 import type { PageKeywords } from './keywords.ts';
+import type { VideoText } from './videos.ts';
 
 /** The header's and the footer's words: a QR-only language has no product page, but its pages carry
  *  the site's header and footer, whose links lead to the English site. */
@@ -45,6 +46,8 @@ export interface ExtensionText {
   api: string;
   /** "See also": [name, slug]; a slug the language lacks leads to the English page. */
   also: [string, string][];
+  /** The demo video's poster (site/videos.ts): its alt text and the note under it. */
+  video: VideoText;
 }
 
 /** A QR-only language (ADR 0046): its header and footer, the two pages, and their anchors. */

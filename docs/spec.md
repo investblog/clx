@@ -1,6 +1,6 @@
 ---
 title: clx — spec of the open visit counter and short links
-updated: 2026-10-30
+updated: 2026-11-28
 ---
 
 # clx v2 spec: an open visit counter and short links on users' own workers
@@ -1134,7 +1134,7 @@ that adds a site and embeds its counter at build time.
 
 clx.cx is a public site with the app inside it ([ADR 0012](./decisions/0012-site-and-app.md)).
 - **Addresses.** The site at the root: `/`, `/analytics`, `/short-links`, `/for-site-generators`, `/pricing`,
-  `/how-it-works`, `/open-source`, `/vs-301`,
+  `/getting-started`, `/how-it-works`, `/open-source`, `/vs-301`,
   `/faq`, `/privacy`, `/terms`, `/abuse`, the QR code tools (`/qr-code-generator`,
   `/qr-code-extension`, `/qr-code-api`, `/qr-code-privacy`, below) in English (`/short-links` shows its example link's flows
   as the app draws them, ADR 0019), the same — `/qr-code-api` aside —
@@ -1161,7 +1161,7 @@ clx.cx is a public site with the app inside it ([ADR 0012](./decisions/0012-site
   pages, `/short-links`, `/privacy`) leads to the English page.
 - **Marketing languages** ([ADR 0047](./decisions/0047-serbian-marketing-pages.md)): the pages about
   clx — `/`, `/analytics`, `/short-links`, `/for-site-generators`, `/pricing`, `/faq`,
-  `/how-it-works`, `/open-source`, `/qr-code-generator` and the 404 — also in a language the app, the
+  `/getting-started`, `/how-it-works`, `/open-source`, `/qr-code-generator` and the 404 — also in a language the app, the
   mail and the bot do not speak, on clx.cx under its prefix. The first is Serbian, Latin script and
   ekavian only (`/sr`, `/sr/pricing`; `lang` and hreflang `sr-Latn`, `og:locale` `sr_RS`). Its home
   page has no sign-in card; sign-up, sign-in and the app lead to English, and so do the pages it lacks
@@ -1237,7 +1237,10 @@ clx.cx is a public site with the app inside it ([ADR 0012](./decisions/0012-site
   301.st (301.ru in Russian), with links to it; every fact about the other service is from its own pages, with
   its source and date, in `docs/comparisons.md`. `/how-it-works` (what clx creates in an account, the
   token's rights, where data lives, leaving) and `/open-source` (AGPL, the released bundles, running
-  one's own copy) are linked from the footer, which also carries the 301 glyph linking to
+  one's own copy) are linked from the footer, as is `/getting-started` (sign up, connect Cloudflare,
+  the first site or link, with the connect video; also linked from `/how-it-works` and the app's
+  connect page). A guide video is our own poster linking to it on YouTube, never a player
+  ([ADR 0050](./decisions/0050-guide-videos-and-getting-started.md)). The footer also carries the 301 glyph linking to
   https://301.st (https://301.ru in Russian); the home page rotates the banners of our services
   (ADR 0018); a page's closing call to sign up is drawn as clx's own banner of the same shape (its
   mark, the heading, the free plan in a line, the button as its only link). Pages link each other in their text (`seeAlso` in `site/layout.ts`): the tools to

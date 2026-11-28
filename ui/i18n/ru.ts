@@ -143,6 +143,7 @@ export const ru = {
     settingsRead: ' — уровень Read',
     expiry: 'Срок (Token expiration) — Custom, в календаре сегодня и завтра, затем Apply: токен нужен на несколько минут, clx удалит его сам.',
     create: 'Review token → Create token. Скопируйте токен и вставьте ниже.',
+    guide: 'Как начать работу с clx, по шагам →',
   },
   account: {
     back: '← Аккаунты',
