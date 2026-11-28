@@ -38,7 +38,7 @@ const text: QrLanguage = {
         ['Ist ein QR-Code vertraulich?', 'Nein. Wer ihn scannt oder seinen Bildlink öffnet, liest seinen Text. Codieren Sie keine Passwörter oder andere Geheimnisse.'],
       ],
     },
-    ext: { link: 'Kostenlose Browser-Erweiterung →', group: `${EXTENSION_NAME} installieren` },
+    ext: { link: 'Kostenlose Browser-Erweiterung →', group: `${EXTENSION_NAME} installieren`, video: { alt: 'Video: die Browser-Erweiterung in Aktion, in unter einer Minute', note: 'Die Browser-Erweiterung in Aktion · auf YouTube, auf Englisch, mit deutschen Untertiteln' } },
     more: [['Kurzlinks mit QR-Codes (auf Englisch)', '/short-links'], ['Browser-Erweiterung', '/qr-code-extension'], ['Datenschutz der QR-Code-Tools', '/qr-code-privacy']],
     api: 'QR-Code-API qr.clx.cx (auf Englisch)',
   },

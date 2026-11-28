@@ -60,7 +60,7 @@ export const GENERATOR: Record<PageLocale, GeneratorText> = {
         ['Is a QR code private?', 'No. Anyone who scans it, or opens its image link, reads its text. Do not encode passwords or other secrets.'],
       ] as [string, string][],
     },
-    ext: { link: 'Free browser extension →', group: `Install ${EXTENSION_NAME}` },
+    ext: { link: 'Free browser extension →', group: `Install ${EXTENSION_NAME}`, video: { alt: 'Video: the browser extension at work, in under a minute', note: 'The browser extension at work · on YouTube, in English' } },
     more: [['The QR code API', '/qr-code-api'], ['The browser extension', '/qr-code-extension'], ['Privacy of the QR tools', '/qr-code-privacy'], ['Short links with QR codes', '/short-links']] as [string, string][],
   },
   ru: {
@@ -90,7 +90,7 @@ export const GENERATOR: Record<PageLocale, GeneratorText> = {
         ['QR-код — это тайна?', 'Нет. Любой, кто его отсканирует или откроет ссылку на картинку, прочтёт текст. Не кодируйте пароли и другие секреты.'],
       ] as [string, string][],
     },
-    ext: { link: 'Бесплатное расширение для браузера →', group: `Установить ${EXTENSION_NAME}` },
+    ext: { link: 'Бесплатное расширение для браузера →', group: `Установить ${EXTENSION_NAME}`, video: { alt: 'Видео: расширение для браузера в работе, меньше минуты', note: 'Расширение для браузера в работе · на YouTube, на английском, с русскими субтитрами' } },
     more: [['Короткие ссылки с QR-кодами', '/short-links'], ['Расширение для браузера', '/qr-code-extension'], ['Конфиденциальность QR-инструментов', '/qr-code-privacy']] as [string, string][],
     api: 'API qr.clx.cx (English)',
   },
@@ -118,6 +118,7 @@ export function generatorPage(locale: PageLocale): Page {
       ${field('qr-ecc', g.form.ecc, `<select id="qr-ecc" name="ecc" class="input">${options(Object.entries(g.ecc), 'M')}</select>`)}
       ${field('qr-quiet', g.form.quiet, `<select id="qr-quiet" name="q" class="input">${options(['0', '1', '2', '3', '4', '6', '8'].map((n) => [n, n]), '2')}</select>`)}
     </div>
+    ${videoLink(VIDEOS.extension, g.ext.video, 'video--form')}
   </form>
   <div class="qr-tool__out">
     <div class="qr-tool__stage"><div id="qr-preview" class="qr-tool__preview">${first}</div></div>

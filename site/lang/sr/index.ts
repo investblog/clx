@@ -147,7 +147,7 @@ const text: MarketingLanguage = {
         ['Da li je QR kod privatan?', 'Ne. Svako ko ga skenira ili otvori link do slike čita njegov tekst. Ne kodirajte lozinke ni druge tajne.'],
       ],
     },
-    ext: { link: 'Besplatno proširenje za pregledač (na engleskom) →', group: `Instalirajte ${EXTENSION_NAME}` },
+    ext: { link: 'Besplatno proširenje za pregledač (na engleskom) →', group: `Instalirajte ${EXTENSION_NAME}`, video: { alt: 'Video: proširenje za pregledač u radu, za manje od minuta', note: 'Proširenje za pregledač u radu · na YouTube-u, na engleskom' } },
     more: [['Kratki linkovi sa QR kodovima', '/short-links'], ['Proširenje za pregledač (na engleskom)', '/qr-code-extension'], ['Privatnost QR alata (na engleskom)', '/qr-code-privacy']],
     api: 'API qr.clx.cx (na engleskom)',
   },

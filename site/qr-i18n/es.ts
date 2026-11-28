@@ -40,7 +40,7 @@ const text: QrLanguage = {
         ['¿Un código QR es privado?', 'No. Cualquiera que lo escanee o abra su enlace a la imagen puede leer su texto. No codifiques contraseñas ni otros secretos.'],
       ],
     },
-    ext: { link: 'Extensión gratuita para el navegador →', group: `Instalar ${EXTENSION_NAME}` },
+    ext: { link: 'Extensión gratuita para el navegador →', group: `Instalar ${EXTENSION_NAME}`, video: { alt: 'Vídeo: la extensión para el navegador en acción, en menos de un minuto', note: 'La extensión en acción · en YouTube, en inglés, con subtítulos en español' } },
     more: [['Enlaces cortos con códigos QR (en inglés)', '/short-links'], ['Extensión para el navegador', '/qr-code-extension'], ['Privacidad de las herramientas QR', '/qr-code-privacy']],
     api: 'API de códigos QR qr.clx.cx (en inglés)',
   },

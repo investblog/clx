@@ -38,13 +38,13 @@ last, or sign-ups would make users whose confirmation e-mail never comes:
       left: a native speaker's read before it is promoted.
 - [x] The extension's release with the new name and links to these pages: published in every store;
       the old site's domain answers 301 to `/qr-code-extension` (checked 27.11).
-- [ ] The extension's demo video (13.11; how, and what went wrong: [`demo-video.md`](./demo-video.md)).
+- [x] The extension's demo video (13.11; how, and what went wrong: [`demo-video.md`](./demo-video.md)).
       The English one is on YouTube (`JGAe7W49Cgo`); the six other narrated ones were dropped (27.11,
       the owner: the voice is not good enough) and deleted. Any later video is English only, other
       languages get subtitles. On `/qr-code-extension` as a poster linking to YouTube (28.11, ADR 0050);
       subtitles in its six other languages made from the extension's own words; on YouTube since 28.11:
-      ru, de, es, fr, pt-BR and tr; each page's note names its own. Left: the silent loop under the
-      generator's form, linking that video.
+      ru, de, es, fr, pt-BR and tr; each page's note names its own. The same poster under the
+      generator's form, in place of the planned silent loop; the extension's page in every footer (28.11).
 - [x] The video guide to connecting Cloudflare (27.11, [`demo-video.md`](./demo-video.md#the-cloudflare-connect-guide-27112026)):
       watched by the owner (clicks moved onto the text); `/getting-started` in en/ru/sr carries it,
       linked from every footer, `/how-it-works` and the app's connect page (28.11, ADR 0050). On

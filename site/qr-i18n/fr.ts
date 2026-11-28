@@ -38,7 +38,7 @@ const text: QrLanguage = {
         ['Un QR code est-il confidentiel ?', 'Non. Quiconque le scanne, ou ouvre le lien de son image, lit son texte. N’encodez pas de mots de passe ni d’autres secrets.'],
       ] as [string, string][],
     },
-    ext: { link: 'Extension de navigateur gratuite →', group: `Installer ${EXTENSION_NAME}` },
+    ext: { link: 'Extension de navigateur gratuite →', group: `Installer ${EXTENSION_NAME}`, video: { alt: 'Vidéo : l’extension de navigateur en action, en moins d’une minute', note: 'L’extension en action · sur YouTube, en anglais, avec sous-titres en français' } },
     more: [['Liens courts avec QR codes (en anglais)', '/short-links'], ['Extension de navigateur', '/qr-code-extension'], ['Confidentialité des outils QR code', '/qr-code-privacy']] as [string, string][],
     api: 'API de QR codes qr.clx.cx (en anglais)',
   },

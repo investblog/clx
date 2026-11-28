@@ -403,3 +403,7 @@ a.promo:hover .promo__cta,.promo__cta:hover{background:var(--promo-cta-bg-hover)
 .video--aside .video__play::after{margin:-7px 0 0 -4px;border-width:7px 0 7px 12px}
 /* Beside a doc (820 px), in main's empty right part (1200 px less its gutters): 820 + 32 + 280 = 1132. */
 @media (min-width:1220px){.doc .video--aside{float:right;width:280px;margin:0 -312px 0 0}}
+/* The generator: under the form, in the space its shorter column leaves; not on a phone, where the
+   form stands above the code and the extension is not to be had. */
+.video--form{margin:var(--space-5) 0 0}
+@media (max-width:720px){.video--form{display:none}}

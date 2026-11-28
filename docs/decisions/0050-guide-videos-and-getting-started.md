@@ -28,6 +28,10 @@ steps.
 - **The extension's page** (`/qr-code-extension`, seven languages) shows its demo under the lead.
   On a screen of 1220 px or more it moves into the empty right part of `main`: 280 px, beside the
   820-px text, which keeps its width.
+- **The generator** (`/qr-code-generator`, eight languages) shows the same video under its form, in
+  the space the shorter column leaves; its note says it is the extension. Not on a phone: there the
+  form stands above the code, and the extension is for desktop browsers. It replaces the planned
+  silent loop under the form.
 - **`/getting-started`** in the pages about clx (en, ru, sr) covers three steps: sign up, connect
   Cloudflare, add a site or a link. It carries the connect video.
   - It names the token's two rights and its expiry, but not the dashboard's clicks. The app's

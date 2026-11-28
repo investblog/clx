@@ -182,6 +182,8 @@ describe('generated pages', () => {
     for (const v of Object.values(VIDEOS)) expect(fs.statSync(`public${v.poster}`).size, v.poster).toBeGreaterThan(10_000);
     const ext = `<a class="video__link" href="https://www.youtube.com/watch?v=${VIDEOS.extension.id}" target="_blank" rel="noopener"><img class="video__poster" src="${VIDEOS.extension.poster}"`;
     for (const l of QR_LOCALES) expect(read(fileFor('/qr-code-extension', l)), l).toContain(ext);
+    // The same video under the generator's form, in every language of the generator.
+    for (const l of GENERATOR_LOCALES) expect(read(fileFor('/qr-code-generator', l)).match(/<form id="qr-form"[\s\S]*?<\/form>/u)![0], l).toContain(`<figure class="video video--form">${ext}`);
     for (const p of SITE_PAGES.filter((x) => !x.legal))
       for (const l of p.locales) {
         const html = read(fileFor(p.slug, l));

@@ -23,8 +23,9 @@ export interface GeneratorText {
   t: { empty: string; tooLong: string; noFit: string; ready: string; copied: string; failed: string; alt: string };
   sections: { h: string; p: string }[];
   faq: { h: string; items: [string, string][] };
-  /** The extension under the lead: the link to its page, the name of its store buttons' group. */
-  ext: { link: string; group: string };
+  /** The extension: under the lead the link to its page and the name of its store buttons' group;
+   *  under the form its video (ADR 0050). */
+  ext: { link: string; group: string; video: VideoText };
   /** "See also": [name, slug]; a slug the language lacks leads to the English page. */
   more: [string, string][];
   /** The link to the API's documentation, which is in English. */

@@ -1150,7 +1150,7 @@ clx.cx is a public site with the app inside it ([ADR 0012](./decisions/0012-site
   and abuse pages cover it before the extension links there. Its pages on this site
   ([ADR 0045](./decisions/0045-qr-tools-pages.md)): `/qr-code-generator` (in every footer; drawn in
   the browser by its own script `/qr.js` with `@spintax/qr-svg`, the typed text never sent, the
-  code's link on the API built there), `/qr-code-extension` (in every footer too, since 28.11.2026:
+  code's link on the API built there; under its form the extension's video, ADR 0050), `/qr-code-extension` (in every footer too, since 28.11.2026:
   the pages about clx had no link to it), `/qr-code-api` (English) and their
   privacy policy `/qr-code-privacy` (a legal page). No call to sign up on them; clx is a card and a
   link to `/short-links`. The generator, the extension's page and the policy are in the extension's

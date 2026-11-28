@@ -38,7 +38,7 @@ const text: QrLanguage = {
         ['QR kod gizli midir?', 'Hayır. Onu tarayan ya da görsel bağlantısını açan herkes metnini okur. Parolaları ve başka gizli bilgileri kodlamayın.'],
       ],
     },
-    ext: { link: 'Ücretsiz tarayıcı uzantısı →', group: `${EXTENSION_NAME} uzantısını yükleyin` },
+    ext: { link: 'Ücretsiz tarayıcı uzantısı →', group: `${EXTENSION_NAME} uzantısını yükleyin`, video: { alt: 'Video: tarayıcı uzantısı iş başında, bir dakikadan kısa', note: 'Tarayıcı uzantısı iş başında · YouTube’da, İngilizce, Türkçe altyazılı' } },
     more: [['QR kodlu kısa bağlantılar (İngilizce)', '/short-links'], ['Tarayıcı uzantısı', '/qr-code-extension'], ['QR araçlarının gizliliği', '/qr-code-privacy']],
     api: "qr.clx.cx QR kod API'si (İngilizce)",
   },
