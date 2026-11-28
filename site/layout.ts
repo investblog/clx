@@ -85,13 +85,14 @@ function langSwitch(page: PageDef | null, locale: PageLocale): string {
       : []
     : ALL_LOCALES.map((l) => [l, appPathFor(l)]);
   if (!links.length) return '';
-  // The code without a script subtag: SR, not SR-LATN; PT-BR keeps its region.
+  // The code without a script subtag: SR, not SR-LATN; PT-BR keeps its region. The button's name
+  // holds it too (Lighthouse, label-content-name-mismatch: TR is not in «Türkçe», RU not in «Русский»).
   const code = (l: PageLocale) => LOCALES[l].htmlLang.replace(/-[A-Z][a-z]{3}$/u, '').toUpperCase();
   const items = links.map(
     ([l, href]) =>
       `<a class="lang-dd__item" href="${href}" hreflang="${LOCALES[l].htmlLang}" lang="${LOCALES[l].htmlLang}" data-locale="${l}"${l === locale ? ' aria-current="true"' : ''}>${flag(l)}${escapeHtml(LOCALES[l].label)}</a>`,
   );
-  return `<details class="lang-dd" id="lang-dd"><summary class="lang-dd__btn" aria-label="${escapeHtml(chrome(locale).language)}: ${escapeHtml(LOCALES[locale].label)}">${flag(locale)}${code(locale)}</summary><div class="lang-dd__menu">${items.join('')}</div></details>`;
+  return `<details class="lang-dd" id="lang-dd"><summary class="lang-dd__btn" aria-label="${escapeHtml(chrome(locale).language)}: ${escapeHtml(LOCALES[locale].label)} (${code(locale)})">${flag(locale)}${code(locale)}</summary><div class="lang-dd__menu">${items.join('')}</div></details>`;
 }
 
 /** The menu: the table's `nav` pages, printed in the page, beside the brand. On a phone it folds behind

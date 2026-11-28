@@ -695,7 +695,7 @@ describe('generated pages', () => {
   it('the language switch: a flag and the code, a menu of the page’s languages; none on a page of one language', () => {
     const header = (f: string) => read(f).match(/<header[\s\S]*?<\/header>/u)![0];
     const ru = header('ru/analytics.html');
-    expect(ru).toMatch(/<details class="lang-dd" id="lang-dd"><summary class="lang-dd__btn" aria-label="Язык: Русский"><span class="lang-dd__flag" aria-hidden="true"><svg><use href="\/icons.svg#i-flag-ru"><\/use><\/svg><\/span>RU<\/summary>/u);
+    expect(ru).toMatch(/<details class="lang-dd" id="lang-dd"><summary class="lang-dd__btn" aria-label="Язык: Русский \(RU\)"><span class="lang-dd__flag" aria-hidden="true"><svg><use href="\/icons.svg#i-flag-ru"><\/use><\/svg><\/span>RU<\/summary>/u);
     expect([...ru.matchAll(/<a class="lang-dd__item" href="([^"]+)"[^>]*data-locale="(\w+)"([^>]*)>/gu)].map((m) => [m[1], m[2], m[3]!.includes('aria-current')])).toEqual([
       ['/analytics', 'en', false],
       ['/ru/analytics', 'ru', true],
@@ -703,8 +703,14 @@ describe('generated pages', () => {
     ]);
     // Serbian is `sr-Latn` in lang and hreflang, plain SR in the pill (ADR 0047).
     const sr = header('sr/analytics.html');
-    expect(sr).toMatch(/aria-label="Jezik: Srpski"><span class="lang-dd__flag" aria-hidden="true"><svg><use href="\/icons.svg#i-flag-rs"><\/use><\/svg><\/span>SR<\/summary>/u);
+    expect(sr).toMatch(/aria-label="Jezik: Srpski \(SR\)"><span class="lang-dd__flag" aria-hidden="true"><svg><use href="\/icons.svg#i-flag-rs"><\/use><\/svg><\/span>SR<\/summary>/u);
     expect(sr).toContain('href="/sr/analytics" hreflang="sr-Latn" lang="sr-Latn" data-locale="sr" aria-current="true"');
+    // The button's name holds the code it shows (Lighthouse, label-content-name-mismatch): TR is not in «Türkçe».
+    for (const l of GENERATOR_LOCALES) {
+      const m = header(fileFor('/qr-code-generator', l)).match(/<summary class="lang-dd__btn" aria-label="([^"]+)">[\s\S]*?<\/span>([^<]+)<\/summary>/u)!;
+      expect(m[2], l).toBe(l === 'sr' ? 'SR' : l.toUpperCase());
+      expect(m[1], l).toMatch(new RegExp(`^[^:]+: .+ \\(${m[2]}\\)$`, 'u'));
+    }
     expect(header('bitly-alternative.html')).not.toContain('lang-dd');
     expect(ru).not.toMatch(/style=|<script/u);
   });
