@@ -316,7 +316,8 @@ Each language is a separate upload, not one video with seven audio tracks.
 ## The Cloudflare connect guide (27.11.2026)
 
 A 1.5-minute English video: connecting a Cloudflare account to clx in the dashboard's new token
-screen ([ADR 0049](./decisions/0049-cloudflare-new-token-screen.md)). It was made by the recipe
+screen ([ADR 0049](./decisions/0049-cloudflare-new-token-screen.md)). On YouTube as `5TCT6uNrzKc`
+(28.11), on `/getting-started` as a poster linking there (ADR 0050). It was made by the recipe
 above, with these differences:
 
 - **Stills only, no screencast.** Every frame is a full-resolution still of the real pages, taken

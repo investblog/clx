@@ -298,5 +298,5 @@ export const start: ProductText & { video: VideoText } = {
   ],
   more: [['Kako clx radi', '/how-it-works'], ['Cene', '/pricing'], ['Pitanja', '/faq']],
   final: 'Vaš Cloudflare nalog broji posete za nekoliko minuta',
-  video: { alt: 'Video: povezivanje Cloudflare naloga sa clx-om, korak po korak', note: 'Povezivanje Cloudflare-a korak po korak · na YouTube-u, na engleskom' },
+  video: { alt: 'Video: povezivanje Cloudflare naloga sa clx-om, korak po korak', note: 'Povezivanje Cloudflare-a korak po korak · na YouTube-u, na engleskom, sa titlovima na srpskom' },
 };

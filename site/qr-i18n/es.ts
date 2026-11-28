@@ -81,7 +81,7 @@ const text: QrLanguage = {
     policy: 'privacidad de las herramientas QR',
     api: 'La API de códigos QR a la que enlaza:',
     also: [['Generador de códigos QR en la web', '/qr-code-generator']],
-    video: { alt: 'Vídeo: la extensión en acción, en menos de un minuto', note: 'En YouTube · en inglés' },
+    video: { alt: 'Vídeo: la extensión en acción, en menos de un minuto', note: 'En YouTube · en inglés, con subtítulos en español' },
   },
   keywords: {
     generator: {

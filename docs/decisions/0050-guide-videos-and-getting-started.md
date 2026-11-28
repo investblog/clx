@@ -9,8 +9,7 @@ date: 2026-11-28
 
 **Context.** There are two English guide videos:
 - the extension's demo, on YouTube as `JGAe7W49Cgo`;
-- connecting a Cloudflare account to clx (`docs/demo-video.md`), made for YouTube, the owner's
-  upload.
+- connecting a Cloudflare account to clx (`docs/demo-video.md`), on YouTube as `5TCT6uNrzKc`.
 
 The site's CSP allows no frame, script or image from another host (Turnstile's frame aside), and the
 pages promise that nothing on them ties a visitor to a third party. A YouTube player would need

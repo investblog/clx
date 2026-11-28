@@ -261,7 +261,7 @@ const EXTENSION: Record<Exclude<PageLocale, MarketingLocale>, ExtensionText> = {
     policy: 'конфиденциальность QR-инструментов',
     api: 'API, на который ведут его ссылки:',
     also: [['Генератор QR-кодов на сайте', '/qr-code-generator']] as [string, string][],
-    video: { alt: 'Видео: расширение в работе, меньше минуты', note: 'На YouTube · на английском' },
+    video: { alt: 'Видео: расширение в работе, меньше минуты', note: 'На YouTube · на английском, с русскими субтитрами' },
   },
   de: QR_TEXT.de.extension,
   es: QR_TEXT.es.extension,

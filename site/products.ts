@@ -647,7 +647,7 @@ const START: Record<Locale, ProductText & { video: VideoText }> = {
     ],
     more: [['Как это работает', '/how-it-works'], ['Тарифы', '/pricing'], ['Вопросы', '/faq']],
     final: 'Ваш аккаунт Cloudflare начнёт считать через несколько минут',
-    video: { alt: 'Видео: подключение аккаунта Cloudflare к clx по шагам', note: 'Подключение Cloudflare по шагам · на YouTube, на английском' },
+    video: { alt: 'Видео: подключение аккаунта Cloudflare к clx по шагам', note: 'Подключение Cloudflare по шагам · на YouTube, на английском, с русскими субтитрами' },
   },
 };
 

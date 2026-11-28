@@ -60,7 +60,7 @@ const text: QrLanguage = {
     policy: 'privacidade das ferramentas de QR code',
     api: 'A API de QR code para a qual os links apontam:',
     also: [['Gerador de QR code na web', '/qr-code-generator']],
-    video: { alt: 'Vídeo: a extensão em ação, em menos de um minuto', note: 'No YouTube · em inglês' },
+    video: { alt: 'Vídeo: a extensão em ação, em menos de um minuto', note: 'No YouTube · em inglês, com legendas em português' },
   },
   keywords: {
     generator: {

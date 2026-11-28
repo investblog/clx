@@ -17,7 +17,7 @@ export const VIDEOS = {
   /** SVG QR Code Generator, the extension's demo (docs/demo-video.md). */
   extension: { id: 'JGAe7W49Cgo', poster: '/video/qr-extension.jpg', length: '0:58' },
   /** Connecting a Cloudflare account to clx (docs/demo-video.md, the Cloudflare connect guide). */
-  connect: { id: '', poster: '/video/connect-cloudflare.jpg', length: '1:27' },
+  connect: { id: '5TCT6uNrzKc', poster: '/video/connect-cloudflare.jpg', length: '1:27' },
 } satisfies Record<string, Video>;
 
 /** The words around a poster, in the page's language. */
