@@ -79,7 +79,7 @@ const text: QrLanguage = {
     policy: 'QR araçlarının gizliliği',
     api: "Bağlantılarının yönlendirdiği QR kod API'si:",
     also: [['Çevrimiçi QR kod oluşturucu', '/qr-code-generator']],
-    video: { alt: 'Video: eklenti iş başında, bir dakikadan kısa', note: 'YouTube’da · İngilizce' },
+    video: { alt: 'Video: eklenti iş başında, bir dakikadan kısa', note: 'YouTube’da · İngilizce, Türkçe altyazılı' },
   },
   keywords: {
     generator: {
