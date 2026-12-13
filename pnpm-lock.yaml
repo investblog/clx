@@ -12,8 +12,8 @@ importers:
         specifier: 0.1.0
         version: 0.1.0
       affiliate-charts:
-        specifier: 1.1.0
-        version: 1.1.0
+        specifier: 1.3.1
+        version: 1.3.1
       hono:
         specifier: ^4.13.9
         version: 4.13.12
@@ -759,8 +759,8 @@ packages:
   '@vitest/utils@4.1.11':
     resolution: {integrity: sha512-zTCVGpyFsGWBhllOyKlTw/vnr6D9qxsfSDyfbyZmTyjHw5N/VuvzHpHoQjm2ZJzn4RJgx5w4r7V0er69CmLgPQ==}
 
-  affiliate-charts@1.1.0:
-    resolution: {integrity: sha512-OU5ncaDpF3DthAkglsw7OAMqSxqUbnfmiPyVoP4vkiptUVG6fDcqE/N+RMcKbe3zP2VoDK515x3lNWsw5DjfgQ==}
+  affiliate-charts@1.3.1:
+    resolution: {integrity: sha512-Lx+DCDJNktswOvfjciyLQwqj47j+anqZXrdM8Haqc6SfNITqM0cE5HKEUcIH2Phs22LCr6iSJ1wO8QZoZsDyRw==}
     engines: {node: '>=22'}
 
   assertion-error@2.0.1:
@@ -1600,7 +1600,7 @@ snapshots:
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.0
 
-  affiliate-charts@1.1.0: {}
+  affiliate-charts@1.3.1: {}
 
   assertion-error@2.0.1: {}
 
