@@ -3,9 +3,9 @@
 import math
 import sys
 
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
-from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
@@ -62,6 +62,7 @@ def logo(mark: str, text: str) -> str:
     )
 
 
-open(f'{out}/logo.svg', 'w', encoding='utf-8', newline='\n').write(logo('#4D48ED', '#111111'))
-open(f'{out}/logo-dark.svg', 'w', encoding='utf-8', newline='\n').write(logo('#8B87FF', '#FFFFFF'))
+for name, colours in (('logo.svg', ('#4D48ED', '#111111')), ('logo-dark.svg', ('#8B87FF', '#FFFFFF'))):
+    with open(f'{out}/{name}', 'w', encoding='utf-8', newline='\n') as f:
+        f.write(logo(*colours))
 print('width', width, 'scale', round(scale, 4), 'l-top', ymax)
