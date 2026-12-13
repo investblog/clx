@@ -102,7 +102,7 @@ async function page(me: Me, path: string, mine: number): Promise<[HTMLElement, s
     void route();
   };
   const account = path.match(/^\/accounts\/([\w-]+)$/u);
-  if (path === '/connect') return [connectPage(go), t.titles.connect];
+  if (path === '/connect') return [connectPage(go, live), t.titles.connect];
   if (account) return [await accountPage(account[1]!, live, redraw), t.titles.account];
   if (path === '/keys') return [await keysPage(me, redraw), t.titles.keys];
   if (path === '/billing') return [await billingPage(me, live, () => redraw()), t.titles.billing];

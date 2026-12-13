@@ -2,6 +2,7 @@
 // account's status with its actions, and API keys. Every action is a /v1 call (§15).
 import { ApiError, call, SignedOut, type Account, type Key, type Me } from './api';
 import { busy, pageBusy } from './busy';
+import { looksLikeGlobalKey } from './cf-key';
 import { askConfirm, openDrawer, showSecret } from './dialog';
 import { copyButton, h } from './dom';
 import { errorText, label, locale, num, t, warningText, when } from './i18n';
@@ -12,7 +13,19 @@ export type Live = () => boolean;
 export type Tone = 'success' | 'warning' | 'danger' | 'neutral';
 
 const CF_TOKENS = 'https://dash.cloudflare.com/?to=/:account/settings/api-tokens';
+const CF_PROFILE_TOKENS = 'https://dash.cloudflare.com/profile/api-tokens';
 const accountTokens = (cfId: string) => `https://dash.cloudflare.com/${cfId}/settings/api-tokens`;
+
+/** Fields that may hold a Global API Key or its e-mail (ADR 0052): emptied whenever their page is
+ *  left — for another route, or the whole page (one kept in the back-forward cache would come back
+ *  filled). Registered before the router's own listener, so a page drawn next is not touched. */
+const secretFields = new Set<HTMLInputElement>();
+const forget = () => {
+  for (const f of secretFields) f.value = '';
+  secretFields.clear();
+};
+addEventListener('pagehide', forget);
+addEventListener('hashchange', forget);
 
 const STATE_TONE: Record<string, Tone> = { bootstrap_lost: 'danger', connected: 'warning', ready: 'success', permission_error: 'danger', revoked: 'danger', resource_drift: 'danger', no_connection: 'warning' };
 const ADVICE_TONE: Record<string, Tone> = { ok: 'success', upgrade_soon: 'warning', over: 'danger' };
@@ -132,43 +145,181 @@ export async function accountsPage(me: Me): Promise<HTMLElement> {
 
 // ---- connecting ----
 
-export function connectPage(go: (hash: string) => void): HTMLElement {
+type Choice = { cf_account_id: string; name: string; connected: boolean };
+
+export function connectPage(go: (hash: string) => void, live: Live): HTMLElement {
   const c = t.connect;
   const account = h('input', { class: 'input', id: 'cf-account', required: '', pattern: '[0-9a-f]{32}', placeholder: c.accountIdPlaceholder, autocomplete: 'off', spellcheck: 'false' });
   const token = h('input', { class: 'input masked', id: 'cf-bootstrap', required: '', type: 'text', autocomplete: 'off', spellcheck: 'false', 'data-1p-ignore': '', 'data-lpignore': 'true' });
+  const email = h('input', { class: 'input', id: 'cf-email', type: 'email', autocomplete: 'off', spellcheck: 'false', 'data-1p-ignore': '', 'data-lpignore': 'true' });
+  const accountRow = h('div', { class: 'field' }, h('label', { class: 'field-label', for: 'cf-account' }, c.accountId), account, h('p', { class: 'field-hint' }, c.accountIdHint));
+  const emailRow = h('div', { class: 'field', hidden: '' }, h('label', { class: 'field-label', for: 'cf-email' }, c.email), email, h('p', { class: 'field-hint' }, c.emailHint));
+  // A key's login with several accounts: one box each, filled from the 409 account_choice answer.
+  const choice = h('fieldset', { class: 'field', hidden: '', 'aria-live': 'polite' });
   const status = notice('', 'idle');
   const submit = h('button', { type: 'submit', class: 'btn btn--primary' }, c.submit);
   const form = h(
     'form',
     { class: 'auth-form' },
-    h('div', { class: 'field' }, h('label', { class: 'field-label', for: 'cf-account' }, c.accountId), account, h('p', { class: 'field-hint' }, c.accountIdHint)),
     h('div', { class: 'field' }, h('label', { class: 'field-label', for: 'cf-bootstrap' }, c.token), token),
+    accountRow,
+    emailRow,
+    choice,
     status,
     h('div', { class: 'auth-actions' }, submit),
   );
+
+  // Which fields show (the extension's keyMode): a key asks for its login's e-mail and needs no
+  // Account ID — the login's accounts are listed instead. A hidden field is emptied, so nothing
+  // stale is sent; a list made for other credentials goes.
+  const isKey = () => looksLikeGlobalKey(token.value.trim());
+  // While a request runs the fields cannot change, so an answer always meets what was sent; any
+  // edit after it starts the next request afresh: a new idempotency key, and no list made for
+  // the credentials before.
   const idem = once();
+  const idems = new Map<string, ReturnType<typeof once>>();
+  // The router's own answer (it moves on before the next page is drawn), and the form still shown.
+  const here = () => live() && form.isConnected;
+  const freeze = (on: boolean) => {
+    for (const f of [token, email, account]) f.readOnly = on;
+    choice.disabled = on;
+  };
+  const dropChoice = () => {
+    choice.hidden = true;
+    choice.replaceChildren();
+    idems.clear();
+    submit.textContent = c.submit;
+    submit.disabled = false;
+  };
+  const keyMode = () => {
+    const key = isKey();
+    emailRow.hidden = !key;
+    email.required = key;
+    if (!key) email.value = '';
+    accountRow.hidden = key;
+    account.required = !key;
+    if (key) account.value = '';
+  };
+  const edited = () => {
+    keyMode();
+    idem.answered();
+    if (!choice.hidden) dropChoice();
+    status.dataset.type = 'idle';
+    status.textContent = '';
+  };
+  for (const f of [token, email, account]) f.addEventListener('input', edited);
+  // Nothing of the key outlives its use: emptied after success, and when the page is left (a page
+  // kept in the back-forward cache would come back filled).
+  const wipe = () => {
+    token.value = email.value = '';
+    dropChoice();
+    keyMode();
+  };
+  secretFields.add(token).add(email);
+  const showChoice = (accounts: Choice[]) => {
+    const boxes = accounts.map((a) => {
+      const box = h('input', { type: 'checkbox', value: a.cf_account_id });
+      box.disabled = a.connected;
+      return box;
+    });
+    choice.replaceChildren(
+      h('legend', { class: 'field-label' }, c.choose),
+      ...accounts.map((a, i) =>
+        h('label', { class: 'field-hint' }, boxes[i]!, ' ', a.name, ' ', h('code', {}, a.cf_account_id.slice(0, 8)), ' ', h('span', { 'data-out': '' }, a.connected ? badge(c.alreadyConnected) : '')),
+      ),
+    );
+    choice.hidden = false;
+    submit.textContent = c.submitChosen;
+    const first = boxes.find((b) => !b.disabled);
+    if (first) first.focus();
+    else {
+      // Every account of the login is connected: nothing to tick, nothing to send.
+      submit.disabled = true;
+      status.dataset.type = 'success';
+      status.textContent = c.allConnected;
+    }
+  };
+
+  /** One request per ticked account, each on its own (ADR 0052): one failing undoes no other. */
+  const connectTicked = async (global_key: { email: string; key: string }): Promise<boolean> => {
+    // A box's own `disabled` — the fieldset is disabled while this runs.
+    const ticked = [...choice.querySelectorAll<HTMLInputElement>('input[type=checkbox]')].filter((b) => b.checked && !b.disabled);
+    if (!ticked.length) throw new ApiError(400, 'form', c.chooseNone);
+    let failed = 0;
+    for (const box of ticked) {
+      if (!here()) return false;
+      const out = box.parentElement!.querySelector<HTMLElement>('[data-out]')!;
+      const own = idems.get(box.value) ?? once();
+      idems.set(box.value, own);
+      try {
+        await call('POST', '/v1/accounts', { cf_account_id: box.value, global_key }, own.key());
+        own.answered();
+        box.checked = false;
+        box.disabled = true;
+        out.replaceChildren(badge(c.connectedNow, 'success'));
+      } catch (err) {
+        own.answered(err);
+        if (err instanceof SignedOut) throw err;
+        failed++;
+        out.replaceChildren(h('span', { class: 'action-status' }, failure(err)));
+      }
+    }
+    return failed === 0;
+  };
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     locked(submit, true);
+    freeze(true);
     const done = busy();
     status.dataset.type = 'loading';
     status.textContent = c.checking;
     try {
-      const { account: a } = await call<{ account: Account }>('POST', '/v1/accounts', { cf_account_id: account.value.trim().toLowerCase(), bootstrap_token: token.value.trim() }, idem.key());
-      idem.answered();
-      token.value = '';
-      go(`#/accounts/${a.id}`);
+      if (!isKey()) {
+        const { account: a } = await call<{ account: Account }>('POST', '/v1/accounts', { cf_account_id: account.value.trim().toLowerCase(), bootstrap_token: token.value.trim() }, idem.key());
+        idem.answered();
+        token.value = '';
+        if (here()) go(`#/accounts/${a.id}`);
+        return;
+      }
+      const global_key = { email: email.value.trim(), key: token.value.trim() };
+      if (choice.hidden) {
+        try {
+          const { account: a } = await call<{ account: Account }>('POST', '/v1/accounts', { global_key }, idem.key());
+          idem.answered();
+          wipe();
+          if (here()) go(`#/accounts/${a.id}`);
+        } catch (err) {
+          idem.answered(err);
+          if (!(err instanceof ApiError && err.code === 'account_choice')) throw err;
+          status.dataset.type = 'idle';
+          status.textContent = '';
+          locked(submit, false);
+          freeze(false);
+          showChoice(err.details.accounts as Choice[]);
+        }
+        return;
+      }
+      if (await connectTicked(global_key)) {
+        wipe();
+        if (here()) go('#/');
+        return;
+      }
+      status.dataset.type = 'error';
+      status.textContent = c.someFailed;
+      locked(submit, false);
     } catch (err) {
       idem.answered(err);
       status.dataset.type = 'error';
       status.textContent = failure(err);
       locked(submit, false);
     } finally {
+      freeze(false);
       done();
     }
   });
   const [open1, openLink, open2] = c.open;
   const [name1, name2] = c.name;
+  const [key1, keyLink, key2] = c.keyWhere;
   return h(
     'div',
     { class: 'narrow' },
@@ -186,6 +337,19 @@ export function connectPage(go: (hash: string) => void): HTMLElement {
       h('li', {}, c.policy, h('ul', { class: 'perms' }, h('li', {}, copyable('Account API Tokens'), c.tokensEdit), h('li', {}, copyable('Account Settings'), c.settingsRead))),
       h('li', {}, c.expiry),
       h('li', {}, c.create),
+    ),
+    // The other way, folded under the recommended one: the login's root key, used once (ADR 0052).
+    h(
+      'div',
+      { class: 'faq' },
+      h(
+        'details',
+        {},
+        h('summary', {}, c.keyTitle),
+        h('p', {}, key1, h('a', { href: CF_PROFILE_TOKENS, target: '_blank', rel: 'noopener' }, keyLink ?? ''), key2),
+        h('p', {}, c.keyUse),
+        h('p', { class: 'field-hint' }, c.keyRisk),
+      ),
     ),
     h('div', { class: 'card' }, form),
   );
@@ -292,6 +456,13 @@ export async function accountPage(id: string, live: Live, redraw: () => void): P
   const errorCode = a.error?.code;
   const disconnectOut = h('div', {});
   const renew = h('input', { class: 'input masked', type: 'text', autocomplete: 'off', spellcheck: 'false', 'data-1p-ignore': '', 'data-lpignore': 'true', placeholder: c.renewPlaceholder, 'aria-label': c.renewPlaceholder });
+  // A Global API Key pasted here asks for its login's e-mail, as on the connect page (ADR 0052).
+  const renewEmail = h('input', { class: 'input', type: 'email', hidden: '', autocomplete: 'off', spellcheck: 'false', 'data-1p-ignore': '', 'data-lpignore': 'true', placeholder: c.renewEmail, 'aria-label': c.renewEmail });
+  secretFields.add(renew).add(renewEmail);
+  renew.addEventListener('input', () => {
+    renewEmail.hidden = !looksLikeGlobalKey(renew.value.trim());
+    if (renewEmail.hidden) renewEmail.value = '';
+  });
   const [r1, r2, rLink, r3] = c.revoke;
   return h(
     'div',
@@ -344,10 +515,15 @@ export async function accountPage(id: string, live: Live, redraw: () => void): P
         'div',
         { class: 'actions' },
         renew,
+        renewEmail,
         action(c.renew, 'btn--ghost', async (key) => {
-          if (!renew.value.trim()) throw new ApiError(400, 'invalid_request', c.renewEmpty);
-          await call('POST', `/v1/accounts/${a.id}/token`, { bootstrap_token: renew.value.trim() }, key);
-          renew.value = '';
+          const value = renew.value.trim();
+          if (!value) throw new ApiError(400, 'form', c.renewEmpty);
+          const byKey = looksLikeGlobalKey(value);
+          if (byKey && !renewEmail.value.trim()) throw new ApiError(400, 'form', c.renewNoEmail);
+          await call('POST', `/v1/accounts/${a.id}/token`, byKey ? { global_key: { email: renewEmail.value.trim(), key: value } } : { bootstrap_token: value }, key);
+          renew.value = renewEmail.value = '';
+          renewEmail.hidden = true;
           redraw();
         }, { held: renewHeld }),
       ),
