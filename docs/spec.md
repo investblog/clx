@@ -137,7 +137,8 @@ Why:
    another clx user = disconnect, then connect again. A customer-facing audit view is not in v2.
 9. **A Global API Key instead of the bootstrap token** ([ADR 0052](./decisions/0052-global-key-connect.md)),
    from a signed-in page only — an API key gets `403 session_required` and MCP does not offer the field, so
-   an agent never asks a user for it. The login's key and e-mail (`global_key: {email, key}`) take
+   an agent never asks a user for it (an agent that holds one makes the bootstrap token with it
+   itself, `/agents#mint`). The login's key and e-mail (`global_key: {email, key}`) take
    the bootstrap token's place in steps 2–4: the account is read with them (there is no token to
    verify), they make the working token, and an orphan or a token that fails its check is deleted
    with them. They are used within the request and kept nowhere as a credential — not in

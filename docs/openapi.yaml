@@ -536,7 +536,9 @@ paths:
         `409 account_choice` with `details.accounts` (`cf_account_id`, `name`, `connected`) for the
         user to choose, one request per account. A key Cloudflare refuses with that e-mail is
         `invalid_global_key`; a login that may not make tokens in the account,
-        `global_key_permission_error`.
+        `global_key_permission_error`. An agent that holds the key itself makes the bootstrap token
+        with it (`POST https://api.cloudflare.com/client/v4/accounts/{id}/tokens`, see /agents#mint)
+        and sends only that.
       parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
       requestBody:
         content:

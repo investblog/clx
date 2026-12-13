@@ -32,7 +32,36 @@ export function agentsBody(): string {
 </ol>
 </li>
 </ol>
-<p>Do not store the bootstrap token or print it in logs; do not ask for a Global API Key — clx takes one only on its own page, from the signed-in user, never with a clx API key or through MCP.</p>
+<p>Do not store the bootstrap token or print it in logs.</p>
+
+<h3 id="mint">If you already hold a Cloudflare key</h3>
+<p>If the person has given you their login's Global API Key (with the e-mail of that login), or a token that may make account tokens here (Account API Tokens — Edit), make the bootstrap token yourself instead of sending them to the dashboard. A key's login needs the Super Administrator role in this account. The key stays with you: send clx only the bootstrap token. clx takes a Global API Key only on its own page, from the signed-in person, never with a clx API key or through MCP — so do not ask a person for one just for clx.</p>
+<p>The token is never printed: it stays in a shell variable and goes from there into the connect. It expires in a day (over two days, or never, and clx warns <code>bootstrap_long_lived</code>). Keep the token and the Idempotency-Key until the connect has its result: a <code>5xx</code> or <code>cloudflare_unavailable</code> answer is retried with both the same. Bash with <code>curl</code> and <code>jq</code>:</p>
+<pre><code>cfa() { curl -s -H "X-Auth-Email: $CF_EMAIL" -H "X-Auth-Key: $CF_GLOBAL_API_KEY" "$@"; }   # or -H "Authorization: Bearer $CF_TOKEN"
+CF=https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID
+# 1. the ids of the two rights
+PERMS=$(cfa $CF/tokens/permission_groups)
+W=$(jq -r '.result[]? | select(.name == "Account API Tokens Write") | .id' &lt;&lt;&lt; "$PERMS")
+R=$(jq -r '.result[]? | select(.name == "Account Settings Read") | .id' &lt;&lt;&lt; "$PERMS")
+# 2. the bootstrap token: the whole account, for a day (UTC, no fractional seconds; macOS: date -u -v+1d …)
+EXP=$(date -u -d '+1 day' +%Y-%m-%dT%H:%M:%SZ)
+MADE=$(jq -n --arg a "$CF_ACCOUNT_ID" --arg e "$EXP" --arg w "$W" --arg r "$R" \\
+  '{name: "clx bootstrap", expires_on: $e, policies: [{effect: "allow",
+    resources: {("com.cloudflare.api.account." + $a): "*"}, permission_groups: [{id: $w}, {id: $r}]}]}' |
+  cfa -X POST $CF/tokens -H "Content-Type: application/json" -d @-)
+BOOT_ID=$(jq -r 'select(.success) | .result.id' &lt;&lt;&lt; "$MADE")
+BOOT=$(jq -r 'select(.success) | .result.value' &lt;&lt;&lt; "$MADE")
+[ -n "$BOOT" ] || echo "STOP, no token: $(jq -c .errors &lt;&lt;&lt; "$MADE")"   # go on only with a token
+unset MADE
+# 3. connect: the token goes from the variable into the body, never to the screen
+IDEM=$(uuidgen)
+jq -n --arg a "$CF_ACCOUNT_ID" --arg t "$BOOT" '{cf_account_id: $a, bootstrap_token: $t}' |
+  curl -s -X POST ${ORIGIN}/v1/accounts -H "Authorization: Bearer $CLX_KEY" \\
+    -H "Idempotency-Key: $IDEM" -H "Content-Type: application/json" -d @-</code></pre>
+<p>Then poll the account as below. clx deletes the bootstrap token itself. Only if the connect failed for good (a <code>4xx</code>), or the account shows the warning <code>bootstrap_not_deleted</code>, delete it yourself; in every case forget it after:</p>
+<pre><code># 4.
+cfa -X DELETE $CF/tokens/$BOOT_ID
+unset BOOT</code></pre>
 
 <h2 id="mcp">If your client speaks MCP</h2>
 <p>The same API is an MCP server at <code>${ORIGIN}/mcp</code> (Streamable HTTP, stateless; revision 2026-07-28 and the older ones through <code>initialize</code>). Sign in with the same key; every call below is a tool of the same name and arguments — <code>whoami</code>, <code>connect_account</code>, <code>add_site</code>, <code>add_link</code>, <code>link_report</code> and the rest. A mutating tool takes an optional <code>idempotency_key</code>: pass one and reuse it when you retry.</p>
@@ -111,7 +140,8 @@ auth:          Authorization: Bearer clx_...   (1 key on free, 5 on api = Pro; s
 idempotency:   Idempotency-Key on every POST/PUT/PATCH/DELETE; replays for 24 h
 connect:       POST /v1/accounts {cf_account_id, bootstrap_token} -&gt; 202; poll GET /v1/accounts/{id}
                while pending|installing; ready, else show error
-bootstrap:     Account API Tokens Edit + Account Settings Read, Entire Account, expires tomorrow
+bootstrap:     Account API Tokens Edit + Account Settings Read, Entire Account, expires tomorrow;
+               holding a Global API Key yourself? mint it: POST api.cloudflare.com/client/v4/accounts/{id}/tokens (#mint)
 site:          POST /v1/sites {account_id, host, collector_host?} -&gt; site.snippet.inline | script_tag
                (collector_host: a site not on Cloudflare, Pro only)
 link host:     POST /v1/link-hosts {site_id} | {account_id, host} -&gt; 202; poll GET until active+synced
@@ -147,6 +177,10 @@ with rules and QR codes on a link host, and reads visit and click reports.
 - A clx API key \`clx_…\` (one comes with the free plan) with the scopes needed: \`accounts\`, \`sites\`, \`links\`, \`reports\`.
 - The Cloudflare account ID and a bootstrap token: Account API Tokens — Edit, Account Settings —
   Read, scope Entire Account, expiring tomorrow. clx deletes it after use; never store it.
+  Already holding the person's Global API Key (with its login's e-mail) or a token with Account API
+  Tokens — Edit? Make the bootstrap token yourself: \`POST https://api.cloudflare.com/client/v4/accounts/{id}/tokens\`
+  with those two rights (ids from \`…/tokens/permission_groups\`), expiring tomorrow — ${ORIGIN}/agents#mint.
+  The key never goes to clx: clx takes one only on its own page, never with a clx API key or through MCP.
 
 ## How to call it
 Base URL \`${ORIGIN}\`; \`Authorization: Bearer $CLX_KEY\`; an \`Idempotency-Key\` on every POST, PUT,
@@ -196,7 +230,9 @@ person. Issuing a key needs the person's signed-in session, never another key.
 ## Cloudflare access
 To connect a Cloudflare account, clx takes a short-lived bootstrap token from the person (Account
 API Tokens — Edit, Account Settings — Read) inside one request, makes its own working token with
-it and deletes it. See ${ORIGIN}/agents.
+it and deletes it. An agent that holds the person's Global API Key makes that bootstrap token
+itself and sends clx only the token (${ORIGIN}/agents#mint); clx takes the key only on its own
+page. See ${ORIGIN}/agents.
 `;
 }
 
