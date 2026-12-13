@@ -68,6 +68,10 @@ async function until(read, done, minutes, every = 5_000) {
 const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
 const GOOGLEBOT = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
+// AI agents as their vendors publish them (Claude-User as seen in the wild; ADR 0051).
+const CHATGPT_USER = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot';
+const CLAUDE_USER = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +claudebot@anthropic.com)';
+const PERPLEXITYBOT = 'Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)';
 /** One request to the link host, redirects not followed. */
 async function hit(url, ua = CHROME, method = 'GET') {
   const res = await fetch(url, { method, redirect: 'manual', headers: { 'user-agent': ua } });
@@ -121,6 +125,8 @@ try {
       rules: [
         // A rule by bot category first (ADR 0041): it never takes a browser, so the rest still match.
         { bots: ['search'], url: 'https://example.com/search' },
+        // AI agents on a person's request (ADR 0051): apart from AI search and training crawlers.
+        { bots: ['ai_user'], url: 'https://example.com/assistant' },
         { countries: [loc], devices: ['mobile'], url: `https://example.com/mobile-${loc}` },
         { devices: ['mobile'], url: 'https://example.com/mobile' },
       ],
@@ -146,6 +152,11 @@ try {
   step(`… the rule by country (${loc}) and device`, phone.location === `https://example.com/mobile-${loc}`, phone.location);
   const crawler = await until(() => hit(short, GOOGLEBOT), (r) => r.status === 302, 0.5, 2000);
   step('… the rule by bot category (search)', crawler.location === 'https://example.com/search', crawler.location);
+  // ChatGPT-User and a Claude-User string ending in the training crawler's contact take the rule
+  // for ai_user; PerplexityBot (ai_search) is no such agent and goes to the main URL.
+  const agents = [];
+  for (const ua of [CHATGPT_USER, CLAUDE_USER, PERPLEXITYBOT]) agents.push((await until(() => hit(short, ua), (r) => r.status === 302, 0.5, 2000)).location);
+  step('… the rule for AI agents on a person’s request (ai_user)', agents.join() === 'https://example.com/assistant,https://example.com/assistant,https://example.com/a', agents.join(', '));
   const qr = await until(() => hit(`${short}?q`), (r) => r.status === 302, 0.5, 2000);
   step('… the QR address redirects too', qr.status === 302 && qr.location === 'https://example.com/a', qr.location);
   const misses = [await hit(`https://${host}/nope-${run}`), await hit(`https://${host}/`), await hit(short, CHROME, 'POST')];
@@ -159,7 +170,8 @@ try {
   const totals = await until(() => q(`SELECT views, bots FROM totals WHERE target = '${target}'`), (r) => r?.[0]?.views >= 3, 1);
   const detail = await q(`SELECT source, device, country, views FROM views_hourly WHERE target = '${target}' ORDER BY source, device`);
   const bots = await q(`SELECT category, sum(hits) AS hits FROM bots_hourly WHERE target = '${target}' GROUP BY category`);
-  step('… the crawler counted as a bot, by category', bots.length === 1 && bots[0].category === 'search' && bots[0].hits === 1, JSON.stringify(bots));
+  const hits = Object.fromEntries(bots.map((b) => [b.category, b.hits]));
+  step('… the bots counted apart, by category: search 1, ai_user 2, ai_search 1', bots.length === 3 && hits.search === 1 && hits.ai_user === 2 && hits.ai_search === 1, JSON.stringify(bots));
   step('the clicks counted in the account: 3 views, one from the QR, one from a phone', totals?.[0]?.views === 3 && detail.some((r) => r.source === 'qr') && detail.some((r) => r.device === 'mobile' && r.country === loc), JSON.stringify(detail));
 
   // The link's report: today live from the account's D1, totals and breakdowns in one statement.
@@ -170,6 +182,8 @@ try {
     rep?.totals?.views === 3 && rep?.as_of && sumOf('devices') === 3 && sumOf('sources') === 3 && rep.breakdowns.sources.some((r) => r.key === 'qr'),
     JSON.stringify({ totals: rep?.totals, sources: rep?.breakdowns?.sources, devices: rep?.breakdowns?.devices, unavailable: rep?.unavailable }),
   );
+  const repBots = Object.fromEntries((rep?.breakdowns?.bots ?? []).map((r) => [r.key, r.n]));
+  step("… its bots breakdown names the AI agents apart", repBots.ai_user === 2 && repBots.ai_search === 1 && repBots.search === 1, JSON.stringify(rep?.breakdowns?.bots));
   // Where each click was sent (ADR 0019): the phone's by its rule, the other two to the main URL.
   const flows = rep?.breakdowns?.flows ?? [];
   const to = (source, key) => flows.find((f) => f.source === source && f.to === key)?.n ?? 0;
