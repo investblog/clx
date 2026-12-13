@@ -12,13 +12,14 @@ Feedback on the launch post (Indie Hackers, 11.12.2026):
       links to `/getting-started`; that page shows the token in Cloudflare in three screenshots (the
       connect video's stills). A real report (a small site, 30 days) on `/analytics`, linked from the
       example's note; the pricing questions say Pro keeps no visitor data on clx.cx (13.12).
-- [ ] The series' x labels are written out of order (the last one second), so a screen reader or an
+- [x] The series' x labels are written out of order (the last one second), so a screen reader or an
       agent reads `14.11, 27.11, 17.11…`: in `affiliate-charts`, then a version bump here — the
-      example on the site and the app's report alike.
-- [ ] AI fetchers apart from AI crawlers: `ai_search` (OAI-SearchBot, Claude-SearchBot,
+      example on the site and the app's report alike. Done: affiliate-charts 1.3.1 (13.12).
+- [x] AI fetchers apart from AI crawlers: `ai_search` (OAI-SearchBot, Claude-SearchBot,
       PerplexityBot) and `ai_user` (ChatGPT-User, Claude-User, Perplexity-User and the like) besides
-      `ai_training`; today Perplexity's two are in `ai_training` and ChatGPT-User falls into `other`.
-      A worker release; the categories reach link rules, the API and MCP (an ADR).
+      `ai_training`; Perplexity's two were in `ai_training` and ChatGPT-User fell into `other`.
+      A worker release; the categories reach link rules, the API and MCP (ADR 0051). Done: release
+      13 on every account, the links probe green twice (13.12).
 - [ ] A live probe: clx.cx unreachable from an installed worker → links redirect, clicks and views
       count, the totals wait in the outbox and arrive later.
 - [ ] Later: `utm_source` (e.g. `chatgpt.com`) as a site's source when the referrer is missing — a
