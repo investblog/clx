@@ -25,8 +25,9 @@ Feedback on the launch post (Indie Hackers, 11.12.2026):
 - [ ] Later: `utm_source` (e.g. `chatgpt.com`) as a site's source when the referrer is missing — a
       change of the snippet's beacon.
 
-Connecting with a Global API Key (ADR 0052, 13.12): the server is in; the cabinet's form, the site's
-texts, a live probe and the release are next (`.agents/plans/active/global-key-connect.md`).
+Connecting with a Global API Key (ADR 0052, 13–14.12): the server, the cabinet's form and the site's
+texts are in; `scripts/probe-connect.mjs --global-key` green twice on the real test account (clx on
+`wrangler dev`). Not yet tried on clx.cx itself with a real user's login.
 - [ ] A connect or renewal whose D1 write of the sealed token went in but whose `token_stored` step
       did not, retried with a credential Cloudflare refuses: the record goes without naming the
       `clx-<op>` token to revoke (the name sweep runs only past the check). Not new — the bootstrap

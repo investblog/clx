@@ -29,6 +29,7 @@ to the token clx actually holds.
 | The account's home page no longer shows the Account ID; a domain's Overview does, on the right, and the dashboard's address always has it (`dash.cloudflare.com/<id>/…`). | 27.11.2026, same | the connect form's Account ID hint |
 | The *Token created successfully* dialog of an account token shows the token (once), the **Account ID** with its own copy button, and a `curl …/accounts/<id>/tokens/verify` example. | 27.11.2026, same | the connect video (not yet the hints) |
 | Disconnecting clx removed the worker and the database but left the working token `clx-…` in *Account API tokens*: it cannot delete itself; the user deletes it by hand (*Token actions → Delete*). | 27.11.2026, clx.cx, a Free account | `disconnect()` in `src/cf/deploy.ts` (by design; the disconnect notice in `ui/accounts.ts` names the token and links to the page) |
+| A login's Global API Key (`X-Auth-Email` + `X-Auth-Key`) does the bootstrap token's whole part: `GET /accounts` lists the login's accounts (two on the test login), it reads the account and the permission-group catalog, and `POST /accounts/{id}/tokens` makes an **account token** that passes every check of `ACCOUNT_RIGHTS`/`ZONE_RIGHTS` and installs the worker, just as one made by a bootstrap token. The same key with another e-mail is refused (clx's `invalid_global_key`); connect, replay, disconnect left nothing. | 14.12.2026, `scripts/probe-connect.mjs --global-key`, two runs (clx on `wrangler dev`, the real test account) | ADR 0052, `credError()` in `src/cf/connect.ts` |
 
 ## D1 (stage 3)
 
