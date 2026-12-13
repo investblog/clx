@@ -6,7 +6,7 @@ import Rank from 'affiliate-charts/charts-rank.js';
 import Sankey from 'affiliate-charts/charts-sankey.js';
 import QR from '@spintax/qr-svg';
 import { flowChart } from '../ui/flows.ts';
-import { chartOptions, demoReport, themed } from './demo.ts';
+import { chartOptions, demoReport, realReport, themed } from './demo.ts';
 import { STRINGS } from './i18n.ts';
 import { escapeHtml, seeAlso } from './layout.ts';
 import { byLocale } from './lang/index.ts';
@@ -23,7 +23,8 @@ export interface ProductText {
   start: string;
   /** How to begin, shown under the call to sign up as the 301.st step flow. */
   steps?: string[];
-  sections: { h: string; p: string; points?: string[] }[];
+  /** `link`: one page under the section's points, named as in `more` (`[name, slug]`). */
+  sections: { h: string; p: string; points?: string[]; link?: [string, string] }[];
   setup?: { h: string; p: string; code: string };
   /** The page's questions; /faq gathers them (site/faq.ts). */
   faq?: { h: string; items: [string, string][] };
@@ -460,6 +461,7 @@ const PRICING: Record<Locale, PricingText> = {
         ['Do I need a card?', 'No: signing up and the free plan need none, and Pro is paid in crypto or Telegram Stars.'],
         ['What does Pro add besides limits?', 'Sites that are not on Cloudflare: their visits go to a host of a zone in your Cloudflare account and are counted by the same worker there. The free plan counts only sites served by Cloudflare.'],
         ['Does clx charge for traffic?', 'No: your visits and clicks go through your own Cloudflare account and its quotas, not through clx.cx.'],
+        ['Does Pro keep my visitors’ data on clx.cx?', 'No: on either plan the details stay in the D1 database in your Cloudflare account, and clx.cx keeps your settings and the totals. Pro pays for what clx.cx manages: more accounts, sites, links and keys, and sites not on Cloudflare.'],
         ['What counts towards the limits?', 'Connected Cloudflare accounts, sites, links and API keys; visits and clicks are limited only by your Cloudflare quotas.'],
         ['Is there a partner program?', 'Every account has a partner link on the app’s Partners page: 30% of every top-up by the people who sign up through it, for as long as they pay. After 30 days you can move it to your balance or ask for a payout in USDT (TRON), from $20.'],
       ],
@@ -511,6 +513,7 @@ const PRICING: Record<Locale, PricingText> = {
         ['Нужна ли карта?', 'Нет: для регистрации и бесплатного тарифа она не нужна, а Pro оплачивается криптой или звёздами Telegram.'],
         ['Что даёт Pro, кроме лимитов?', 'Сайты не на Cloudflare: их посещения идут на хост зоны в вашем аккаунте Cloudflare, и считает их тот же воркер. Бесплатный тариф считает только сайты, которые обслуживает Cloudflare.'],
         ['Берёт ли clx деньги за трафик?', 'Нет: посещения и клики идут через ваш аккаунт Cloudflare и его квоты, а не через clx.cx.'],
+        ['Хранит ли Pro данные о посетителях на clx.cx?', 'Нет: на любом тарифе подробности остаются в базе D1 в вашем аккаунте Cloudflare, а на clx.cx — ваши настройки и итоги. Pro оплачивает то, чем управляет clx.cx: больше аккаунтов, сайтов, ссылок и ключей и сайты не на Cloudflare.'],
         ['Что входит в лимиты?', 'Подключённые аккаунты Cloudflare, сайты, ссылки и ключи API; посещения и клики ограничены только квотами вашего Cloudflare.'],
         ['Есть ли партнёрская программа?', 'У каждого аккаунта есть партнёрская ссылка на странице «Партнёрам» в кабинете: 30% с каждого пополнения тех, кто зарегистрировался по ней, пока они платят. Через 30 дней их можно перевести на свой баланс или запросить выплату в USDT (TRON) от $20.'],
       ],
@@ -538,8 +541,9 @@ const HOW: Record<Locale, ProductText & { flow: [string, string][] }> = {
     sections: [
       {
         h: 'A token with only the rights it needs',
-        p: 'You make a bootstrap token in your Cloudflare account, valid until tomorrow. clx turns it into a working token for that one account, valid for a year, and deletes the bootstrap token — or tells you to revoke it, if Cloudflare would not let it. The working token is stored encrypted and holds only these rights:',
+        p: 'You make a bootstrap token in your Cloudflare account with two rights, Account API Tokens — Edit and Account Settings — Read, valid until tomorrow. clx turns it into a working token for that one account, valid for a year, and deletes the bootstrap token — or tells you to revoke it, if Cloudflare would not let it. The working token is stored encrypted and holds only these rights:',
         points: ['Workers scripts and routes: install the worker and its routes', 'D1: the worker’s database', 'Zone read: which domains you can pick', 'Account settings and analytics read: the account’s name, and a warning before a quota runs out'],
+        link: ['Making the token, step by step', '/getting-started'],
       },
       {
         h: 'What clx creates, and only that',
@@ -572,8 +576,9 @@ const HOW: Record<Locale, ProductText & { flow: [string, string][] }> = {
     sections: [
       {
         h: 'Токен только с нужными правами',
-        p: 'Вы создаёте в своём аккаунте Cloudflare bootstrap-токен до завтра. clx делает из него рабочий токен для одного этого аккаунта на год и удаляет bootstrap-токен — или просит отозвать его вручную, если Cloudflare не дал. Рабочий токен хранится зашифрованным, и в нём только эти права:',
+        p: 'Вы создаёте в своём аккаунте Cloudflare bootstrap-токен с двумя правами, Account API Tokens — Edit и Account Settings — Read, до завтра. clx делает из него рабочий токен для одного этого аккаунта на год и удаляет bootstrap-токен — или просит отозвать его вручную, если Cloudflare не дал. Рабочий токен хранится зашифрованным, и в нём только эти права:',
         points: ['Скрипты и маршруты Workers — поставить воркер и его маршруты', 'D1 — база воркера', 'Чтение зон — из каких доменов выбирать', 'Чтение настроек и аналитики аккаунта — его название и предупреждение, пока квота не кончилась'],
+        link: ['Как создать токен, по шагам', '/getting-started'],
       },
       {
         h: 'clx создаёт только своё',
@@ -596,7 +601,13 @@ const HOW: Record<Locale, ProductText & { flow: [string, string][] }> = {
 /** /getting-started: sign up, connect Cloudflare, add a site or a link (ADR 0050). The token's steps
  *  are not repeated here — the app's connect page lists them (ui/i18n) — only the two rights and the
  *  expiry; the video shows them, once it has its YouTube id (site/videos.ts). */
-const START: Record<Locale, ProductText & { video: VideoText }> = {
+/** Three screenshots of the token in Cloudflare: a heading and one caption each. */
+export interface TokenShots {
+  h: string;
+  items: [string, string, string];
+}
+
+const START: Record<Locale, ProductText & { video: VideoText; shots: TokenShots }> = {
   en: {
     title: 'How to start with clx: connect Cloudflare — clx',
     description: 'Sign up free, connect your Cloudflare account with one short-lived token, then add your first site or short link: the whole path, step by step.',
@@ -622,6 +633,14 @@ const START: Record<Locale, ProductText & { video: VideoText }> = {
     more: [['How it works', '/how-it-works'], ['Pricing', '/pricing'], ['Questions', '/faq']],
     final: 'Your own Cloudflare account, counting in minutes',
     video: { alt: 'Video: connecting a Cloudflare account to clx, step by step', note: 'Connecting Cloudflare, step by step · on YouTube, in English' },
+    shots: {
+      h: 'The token in Cloudflare, in three screens',
+      items: [
+        'Settings → Account API tokens, under Account settings → Create token → Start from scratch',
+        'Account API Tokens — Edit and Account Settings — Read on the entire account; expiration today to tomorrow',
+        'Review the token: only these two rights, then create it, copy it and paste it into clx with your Account ID',
+      ],
+    },
   },
   ru: {
     title: 'Как начать работу с clx: подключение Cloudflare — clx',
@@ -648,6 +667,14 @@ const START: Record<Locale, ProductText & { video: VideoText }> = {
     more: [['Как это работает', '/how-it-works'], ['Тарифы', '/pricing'], ['Вопросы', '/faq']],
     final: 'Ваш аккаунт Cloudflare начнёт считать через несколько минут',
     video: { alt: 'Видео: подключение аккаунта Cloudflare к clx по шагам', note: 'Подключение Cloudflare по шагам · на YouTube, на английском, с русскими субтитрами' },
+    shots: {
+      h: 'Токен в Cloudflare — три экрана',
+      items: [
+        'Settings → Account API tokens в разделе Account settings → Create token → Start from scratch',
+        'Account API Tokens — Edit и Account Settings — Read на весь аккаунт; срок — сегодня и завтра',
+        'Проверка токена: только эти два права; создайте его, скопируйте и вставьте в clx вместе с Account ID',
+      ],
+    },
   },
 };
 
@@ -767,7 +794,7 @@ function page(locale: ContentLocale, t: ProductText, illustration: string, after
   <p class="actions">${start}</p>
 ${stepFlow(t.steps)}</section>
 ${demo}<section class="home-section">
-  <div class="${features}">${t.sections.map((x) => `<div class="card feature"><h2 class="h3">${escapeHtml(x.h)}</h2><p>${escapeHtml(x.p)}</p>${x.points ? `<ul class="ticks">${x.points.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>` : ''}</div>`).join('')}</div>
+  <div class="${features}">${t.sections.map((x) => `<div class="card feature"><h2 class="h3">${escapeHtml(x.h)}</h2><p>${escapeHtml(x.p)}</p>${x.points ? `<ul class="ticks">${x.points.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>` : ''}${x.link ? seeAlso([x.link], locale) : ''}</div>`).join('')}</div>
   ${seeAlso(t.more ?? [], locale)}
 </section>
 ${after}${setup}${faq}${finalBlock(locale, t.final, t.start)}`;
@@ -785,13 +812,25 @@ export const PRODUCTS = {
   start: byLocale(START, (t) => t.products.start),
 };
 
-export const analyticsPage = (locale: ContentLocale) => page(locale, PRODUCTS.analytics[locale], demoReport(locale, 'pages'));
+export const analyticsPage = (locale: ContentLocale) => page(locale, PRODUCTS.analytics[locale], demoReport(locale, 'pages'), `<section class="home-section">${realReport(locale)}</section>\n`);
 export const linksPage = (locale: ContentLocale) => page(locale, PRODUCTS.links[locale], linkCard(locale, PRODUCTS.links[locale].card), flowsBlock(locale, PRODUCTS.links[locale].card.flows));
 export const generatorsPage = (locale: ContentLocale) => page(locale, PRODUCTS.generators[locale], flow(PRODUCTS.generators[locale].flow));
 export const pricingPage = (locale: ContentLocale) => page(locale, PRODUCTS.pricing[locale], plansBlock(PRODUCTS.pricing[locale]));
 export const howPage = (locale: ContentLocale) => page(locale, PRODUCTS.how[locale], flow(PRODUCTS.how[locale].flow));
 export const openSourcePage = (locale: ContentLocale) => page(locale, PRODUCTS.open[locale], '');
-export const startPage = (locale: ContentLocale) => page(locale, PRODUCTS.start[locale], videoLink(VIDEOS.connect, PRODUCTS.start[locale].video, 'video--hero'));
+export const startPage = (locale: ContentLocale) => page(locale, PRODUCTS.start[locale], videoLink(VIDEOS.connect, PRODUCTS.start[locale].video, 'video--hero'), tokenShots(PRODUCTS.start[locale].shots));
+
+/** The token in Cloudflare, three stills of the connect video (public/shots/, made from its stills 13.12).
+ *  The caption says all a still shows, so the image's alt is empty: a screen reader reads it once. */
+const TOKEN_SHOTS = ['/shots/token-1-create.webp', '/shots/token-2-rights.webp', '/shots/token-3-review.webp'] as const;
+function tokenShots(t: TokenShots): string {
+  const shots = TOKEN_SHOTS.map((src, i) => `<figure class="shot"><img src="${src}" width="1280" height="640" alt="" loading="lazy" decoding="async" /><figcaption class="shot__note">${i + 1}. ${escapeHtml(t.items[i]!)}</figcaption></figure>`);
+  return `<section class="home-section">
+  <h2>${escapeHtml(t.h)}</h2>
+  <div class="shots">${shots.join('')}</div>
+</section>
+`;
+}
 
 /** The questions of each page, for /faq (site/faq.ts): one source, so a page and /faq cannot differ. */
 export const pageQuestions = (locale: ContentLocale) => ({

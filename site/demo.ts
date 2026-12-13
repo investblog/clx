@@ -9,6 +9,7 @@ import Spark from 'affiliate-charts/charts-spark.js';
 import { LOCALES, type ContentLocale } from './pages.ts';
 import { STRINGS } from './i18n.ts';
 import { escapeHtml } from './layout.ts';
+import { pagePathFor } from './urls.ts';
 
 export type Theme = 'light' | 'dark';
 const BRAND = '#4D48ED'; // --violet-700, as in the app (ui/report.ts)
@@ -78,5 +79,11 @@ export function demoReport(locale: ContentLocale, panels: 'sources' | 'pages'): 
   <div class="demo__series">${SIZES.map(([size, gutter]) => `<div class="demo__size--${size}">${themed('demo__chart', (theme) => Series.series(points, { ...o(theme), names: [s.views, s.visitors], form: 'columns', second: 'tint', gutter }))}</div>`).join('')}</div>
   <div class="${rowClass}">${row}</div>
 </figure>
-<p class="demo__note">${escapeHtml(s.note)}</p>`;
+<p class="demo__note">${escapeHtml(s.note)} <a href="${pagePathFor('/analytics', locale)}#real-report">${escapeHtml(s.real.link)} →</a></p>`;
+}
+
+/** A real report's screenshot (public/shots/report-real.webp, the owner's site, 13.12.2026), on /analytics. */
+export function realReport(locale: ContentLocale): string {
+  const r = STRINGS[locale].demo.real;
+  return `<figure class="shot" id="real-report"><img src="/shots/report-real.webp" width="1200" height="1090" alt="${escapeHtml(r.alt)}" loading="lazy" decoding="async" /><figcaption class="shot__note">${escapeHtml(r.caption)}</figcaption></figure>`;
 }

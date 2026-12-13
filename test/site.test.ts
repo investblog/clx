@@ -200,6 +200,23 @@ describe('generated pages', () => {
     }
   });
 
+  it('screenshots: the token in three screens on /getting-started, a real report on /analytics that the example links to, the token card leads to the steps', async () => {
+    const { pagePathFor } = await import('../site/urls.ts');
+    const shots = ['token-1-create', 'token-2-rights', 'token-3-review'];
+    for (const f of [...shots, 'report-real']) expect(STATIC_FILES, f).toContain(`shots/${f}.webp`);
+    for (const l of ['en', 'ru', 'sr'] as const) {
+      const start = read(fileFor('/getting-started', l));
+      for (const f of shots) expect(start, `${l} ${f}`).toMatch(new RegExp(`<figure class="shot"><img src="/shots/${f}\\.webp" width="1280" height="640" alt="" `, 'u'));
+      // The real report: its figure, and its numbers in the alt text.
+      expect(read(fileFor('/analytics', l)), l).toMatch(/<figure class="shot" id="real-report"><img src="\/shots\/report-real\.webp" width="1200" height="1090" alt="[^"]*94[^"]*127[^"]*13\s?%[^"]*"/u);
+      const toReport = `href="${pagePathFor('/analytics', l)}#real-report"`;
+      for (const slug of ['/', '/analytics']) expect(read(fileFor(slug, l)).match(/<p class="demo__note">[\s\S]*?<\/p>/u)![0], `${l}${slug}`).toContain(toReport);
+      // The token card of /how-it-works, not only its "more" row, leads to the steps.
+      const card = read(fileFor('/how-it-works', l)).match(/<div class="card feature"><h2 class="h3">[^<]*<\/h2><p>[^<]*Account API Tokens — Edit[\s\S]*?<\/div>/u)![0];
+      expect(card, l).toContain(`href="${pagePathFor('/getting-started', l)}"`);
+    }
+  });
+
   it('internal links: every indexed page but the home page and the legal ones is linked from the text of another page of its language', () => {
     const mains = new Map<string, string>();
     for (const p of SITE_PAGES.filter((x) => x.indexed)) for (const l of p.locales) mains.set(pathFor(p.slug, l), read(fileFor(p.slug, l)).match(/<main[\s\S]*?<\/main>/u)![0]);
@@ -220,8 +237,10 @@ describe('generated pages', () => {
         if (/^\/(agents|api|qr-code-api)$|\.(yaml|json|md)$|\/app$/u.test(href!)) continue;
         const page = SITE_PAGES.find((p) => langs.some((x) => p.locales.includes(x) && pathFor(p.slug, x) === href));
         expect(page, `${path} → ${href}`).toBeDefined();
-        // A fragment: a group of /faq, or a form of the home page's sign-in card.
-        if (hash) expect((groups.has(hash) && page!.slug === '/faq') || (['login', 'register', 'recover'].includes(hash) && page!.slug === '/'), `${path} → ${href}#${hash}`).toBe(true);
+        // A fragment: a group of /faq, a form of the home page's sign-in card, or — on any other page —
+        // an element of that page with that id.
+        const own = () => page!.slug !== '/' && page!.slug !== '/faq' && [...(mains.get(href!) ?? '').matchAll(/\sid="([^"]+)"/gu)].some((m) => m[1] === hash);
+        if (hash) expect((groups.has(hash) && page!.slug === '/faq') || (['login', 'register', 'recover'].includes(hash) && page!.slug === '/') || own(), `${path} → ${href}#${hash}`).toBe(true);
       }
     }
     // A tool page leads to its comparison and to its group on /faq.
@@ -1001,6 +1020,13 @@ describe('the Russian host (ADR 0030)', () => {
     expect(fs.existsSync(`${ru}/de`)).toBe(false);
     // The extension in the footer of the Russian host's pages, its own page there a path.
     for (const f of ['index.html', 'how-it-works.html']) expect(read(ru, f).match(/<footer[\s\S]*<\/footer>/u)![0], f).toContain('<a href="/qr-code-extension">Расширение для браузера</a>');
+  });
+
+  it('the screenshots on the Russian host: the example leads to its own /analytics#real-report, the token card to /getting-started', () => {
+    for (const f of ['index.html', 'analytics.html']) expect(read(ru, f).match(/<p class="demo__note">[\s\S]*?<\/p>/u)![0], f).toContain('href="/analytics#real-report"');
+    expect(read(ru, 'analytics.html')).toContain('<figure class="shot" id="real-report">');
+    const card = read(ru, 'how-it-works.html').match(/<div class="card feature"><h2 class="h3">[^<]*<\/h2><p>[^<]*Account API Tokens — Edit[\s\S]*?<\/div>/u)![0];
+    expect(card).toContain('<a href="/getting-started">');
   });
 
   it('Russian pages live on their host without /ru; links there are paths, to clx.cx whole URLs', () => {

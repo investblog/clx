@@ -410,3 +410,10 @@ a.promo:hover .promo__cta,.promo__cta:hover{background:var(--promo-cta-bg-hover)
    form stands above the code and the extension is not to be had. */
 .video--form{margin:var(--space-5) 0 0}
 @media (max-width:720px){.video--form{display:none}}
+/* A screenshot: a real report on /analytics, the token in Cloudflare on /getting-started — one under
+   another, as wide as the guide video: smaller, Cloudflare's form cannot be read. */
+.shot{margin:0}
+.shot img{display:block;width:100%;height:auto;border:1px solid var(--border-subtle);border-radius:var(--radius-lg);box-shadow:var(--shadow-md)}
+.shot__note{margin-top:var(--space-2);font-size:var(--fs-sm);color:var(--text-muted)}
+#real-report{max-width:880px;margin:0 auto;scroll-margin-top:80px}
+.shots{display:grid;gap:var(--space-6);max-width:880px;margin:0 auto}

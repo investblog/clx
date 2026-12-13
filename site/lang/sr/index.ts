@@ -106,6 +106,11 @@ const text: MarketingLanguage = {
       countriesTitle: 'Zemlje',
       countries: ['Srbija', 'Nemačka', 'SAD', 'Hrvatska', 'Ostalo'],
       note: 'Primer podataka, nacrtan istim grafikonima kao izveštaj u aplikaciji.',
+      real: {
+        link: 'Pravi izveštaj',
+        alt: 'clx izveštaj za otp.pink za 30 dana: 94 posetioca (zbir dnevnih jedinstvenih), 127 pregleda, 1,4 pregleda po posetiocu, 13% botova; grafikon po danima, zatim stranice (početna 81%), izvori (direktno 66%, google.com 25%) i zemlje (SAD 38%, Indonezija 31%)',
+        caption: 'Pravi izveštaj: otp.pink, mali sajt, 30 dana do 13. decembra 2026. Aplikacija je na engleskom.',
+      },
     },
     nav: { analytics: 'Analitika', links: 'Kratki linkovi', generators: 'Za generatore sajtova', pricing: 'Cene', faq: 'Pitanja', menu: 'Meni' },
     notFound: { title: 'Stranica nije pronađena', text: 'Na clx.cx nema takve stranice.', back: 'Na početnu stranicu' },

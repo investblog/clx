@@ -51,6 +51,8 @@ export interface Strings {
     countriesTitle: string;
     countries: [string, string, string, string, string];
     note: string;
+    /** A real report's screenshot on /analytics (site/demo.ts `realReport`); `link` leads there from the note. */
+    real: { link: string; alt: string; caption: string };
   };
   /** The header's menu: a page's `nav` key → its name; `menu` names the phone's menu button. */
   nav: { analytics: string; links: string; generators: string; pricing: string; faq: string; menu: string };
@@ -153,6 +155,11 @@ const en: Strings = {
     countriesTitle: 'Countries',
     countries: ['United States', 'Germany', 'United Kingdom', 'Brazil', 'Other'],
     note: 'Example data, drawn by the same charts as the report in the app.',
+    real: {
+      link: 'A real report',
+      alt: 'The clx report of otp.pink for 30 days: 94 visitors (the sum of daily uniques), 127 views, 1.4 views per visitor, 13% bots; a chart by day, then pages (the home page 81%), sources (direct 66%, google.com 25%) and countries (the United States 38%, Indonesia 31%)',
+      caption: 'A real report: otp.pink, a small site, the 30 days to 13 December 2026.',
+    },
   },
   nav: { analytics: 'Analytics', links: 'Short links', generators: 'For site generators', pricing: 'Pricing', faq: 'Questions', menu: 'Menu' },
   notFound: { title: 'Page not found', text: 'There is no such page on clx.cx.', back: 'To the home page' },
@@ -254,6 +261,11 @@ const ru: Strings = {
     countriesTitle: 'Страны',
     countries: ['Россия', 'Казахстан', 'Германия', 'Беларусь', 'Прочие'],
     note: 'Пример данных — нарисован теми же графиками, что и отчёт в кабинете.',
+    real: {
+      link: 'Настоящий отчёт',
+      alt: 'Отчёт clx по otp.pink за 30 дней: 94 посетителя (сумма уникальных по дням), 127 просмотров, 1,4 просмотра на посетителя, 13% ботов; график по дням, затем страницы (главная — 81%), источники (прямые — 66%, google.com — 25%) и страны (США — 38%, Индонезия — 31%)',
+      caption: 'Настоящий отчёт: otp.pink, небольшой сайт, 30 дней по 13 декабря 2026 года (снимок английской версии кабинета).',
+    },
   },
   nav: { analytics: 'Аналитика', links: 'Короткие ссылки', generators: 'Для генераторов сайтов', pricing: 'Тарифы', faq: 'Вопросы', menu: 'Меню' },
   notFound: { title: 'Страница не найдена', text: 'Такой страницы на clx.cx нет.', back: 'На главную' },

@@ -6,7 +6,7 @@ import type { FaqText } from '../faq.ts';
 import type { Strings } from '../i18n.ts';
 import type { PageKeywords } from '../keywords.ts';
 import { MARKETING_LOCALES, type ContentLocale, type Locale, type MarketingLocale } from '../pages.ts';
-import type { LinkCard, PricingText, ProductText } from '../products.ts';
+import type { LinkCard, PricingText, ProductText, TokenShots } from '../products.ts';
 import type { PromoCopy } from '../promo.ts';
 import type { GeneratorText } from '../qr-text.ts';
 import type { VideoText } from '../videos.ts';
@@ -23,7 +23,7 @@ export interface MarketingLanguage {
     pricing: PricingText;
     how: ProductText & { flow: [string, string][] };
     open: ProductText;
-    start: ProductText & { video: VideoText };
+    start: ProductText & { video: VideoText; shots: TokenShots };
   };
   faq: FaqText;
   /** /qr-code-generator; its links to the extension, the API and the policy lead to English. */

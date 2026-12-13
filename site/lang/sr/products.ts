@@ -1,5 +1,5 @@
 // The product pages' words in Serbian (Latin script, ekavian) — translated from the English in site/products.ts (ADR 0047).
-import type { LinkCard, PricingText, ProductText } from '../../products.ts';
+import type { LinkCard, PricingText, ProductText, TokenShots } from '../../products.ts';
 import type { VideoText } from '../../videos.ts';
 
 export const analytics: ProductText = {
@@ -196,6 +196,7 @@ export const pricing: PricingText = {
       ['Da li mi treba kartica?', 'Ne: za registraciju i besplatni plan nije potrebna, a Pro se plaća kriptovalutom ili Telegram Stars.'],
       ['Šta Pro donosi osim viših ograničenja?', 'Sajtove koji nisu na Cloudflare-u: njihove posete idu na host jedne zone u vašem Cloudflare nalogu i tamo ih broji isti worker. Besplatni plan broji samo sajtove koje opslužuje Cloudflare.'],
       ['Da li clx naplaćuje saobraćaj?', 'Ne: vaše posete i klikovi prolaze kroz vaš Cloudflare nalog i njegove kvote, a ne kroz clx.cx.'],
+      ['Da li Pro čuva podatke o posetiocima na clx.cx?', 'Ne: na oba plana detalji ostaju u D1 bazi u vašem Cloudflare nalogu, a clx.cx čuva vaša podešavanja i zbirne podatke. Pro plaća ono čime clx.cx upravlja: više naloga, sajtova, linkova i ključeva i sajtove koji nisu na Cloudflare-u.'],
       ['Šta se računa u ograničenja?', 'Povezani Cloudflare nalozi, sajtovi, linkovi i API ključevi; posete i klikove ograničavaju samo vaše Cloudflare kvote.'],
       ['Postoji li partnerski program?', 'Svaki nalog ima partnerski link na stranici „Partners“ u aplikaciji: 30% od svake dopune ljudi koji se preko njega registruju, sve dok plaćaju. Posle 30 dana iznos možete prebaciti na svoj saldo ili zatražiti isplatu u USDT (TRON), od $20.'],
     ],
@@ -220,8 +221,9 @@ export const how: ProductText & { flow: [string, string][] } = {
   sections: [
     {
       h: 'Token samo sa potrebnim pravima',
-      p: 'Napravite bootstrap token u svom Cloudflare nalogu, koji važi do sutra. clx ga pretvara u radni token za taj jedan nalog, koji važi godinu dana, i briše bootstrap token — ili vam kaže da ga opozovete, ako Cloudflare to ne dozvoli. Radni token se čuva šifrovan i ima samo ova prava:',
+      p: 'Napravite bootstrap token u svom Cloudflare nalogu sa dva prava, Account API Tokens — Edit i Account Settings — Read, koji važi do sutra. clx ga pretvara u radni token za taj jedan nalog, koji važi godinu dana, i briše bootstrap token — ili vam kaže da ga opozovete, ako Cloudflare to ne dozvoli. Radni token se čuva šifrovan i ima samo ova prava:',
       points: ['Workers skripte i rute: instalacija workera i njegovih ruta', 'D1: baza workera', 'Čitanje zona: koje domene možete da izaberete', 'Čitanje podešavanja i analitike naloga: naziv naloga i upozorenje pre nego što se kvota potroši'],
+      link: ['Kako da napravite token, korak po korak', '/getting-started'],
     },
     {
       h: 'Šta clx kreira, i samo to',
@@ -274,7 +276,7 @@ export const open: ProductText = {
 };
 
 // The app is in English (ADR 0047): its names are given as it shows them.
-export const start: ProductText & { video: VideoText } = {
+export const start: ProductText & { video: VideoText; shots: TokenShots } = {
   title: 'Kako da počnete sa clx-om: povežite Cloudflare — clx',
   description: 'Registrujte se besplatno, povežite Cloudflare nalog jednim kratkotrajnim tokenom i dodajte prvi sajt ili kratki link: ceo put, korak po korak.',
   h1: 'Kako da počnete sa clx-om',
@@ -299,4 +301,12 @@ export const start: ProductText & { video: VideoText } = {
   more: [['Kako clx radi', '/how-it-works'], ['Cene', '/pricing'], ['Pitanja', '/faq']],
   final: 'Vaš Cloudflare nalog broji posete za nekoliko minuta',
   video: { alt: 'Video: povezivanje Cloudflare naloga sa clx-om, korak po korak', note: 'Povezivanje Cloudflare-a korak po korak · na YouTube-u, na engleskom, sa titlovima na srpskom' },
+  shots: {
+    h: 'Token u Cloudflare-u, na tri ekrana',
+    items: [
+      'Settings → Account API tokens, pod Account settings → Create token → Start from scratch',
+      'Account API Tokens — Edit i Account Settings — Read za ceo nalog; rok važenja danas do sutra',
+      'Provera tokena: samo ova dva prava, zatim ga napravite, kopirajte i nalepite u clx zajedno sa Account ID-jem',
+    ],
+  },
 };
