@@ -25,6 +25,13 @@ Feedback on the launch post (Indie Hackers, 11.12.2026):
 - [ ] Later: `utm_source` (e.g. `chatgpt.com`) as a site's source when the referrer is missing — a
       change of the snippet's beacon.
 
+Connecting with a Global API Key (ADR 0052, 13.12): the server is in; the cabinet's form, the site's
+texts, a live probe and the release are next (`.agents/plans/active/global-key-connect.md`).
+- [ ] A connect or renewal whose D1 write of the sealed token went in but whose `token_stored` step
+      did not, retried with a credential Cloudflare refuses: the record goes without naming the
+      `clx-<op>` token to revoke (the name sweep runs only past the check). Not new — the bootstrap
+      token had it first; make the two writes one `db.batch` (Codex, 13.12).
+
 Owner's steps (stages 5–7 are built; these open them to real users), in this order — Turnstile
 last, or sign-ups would make users whose confirmation e-mail never comes:
 - [x] Email Sending: clx.cx onboarded through the API (07.10; records on `cf-bounce` only, the

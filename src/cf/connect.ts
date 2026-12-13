@@ -14,7 +14,7 @@ import { sendNotice } from '../mail';
 import { appUrl, MAIL, recipient } from '../mail-text';
 import type { Env, Principal } from '../types';
 import { ApiError, fail, newId } from '../v1/http';
-import { cf, CfError, cfGraphql, type CallLog } from './api';
+import { cf, CfError, cfGraphql, type CallLog, type CfCred } from './api';
 
 /** The working token's rights (§3 table), by Cloudflare's catalog names. */
 export const ACCOUNT_RIGHTS = ['Account Settings Read', 'Account Analytics Read', 'D1 Read', 'D1 Write', 'Workers Scripts Read', 'Workers Scripts Write'];
@@ -56,6 +56,8 @@ interface OpData {
   warnings?: string[];
   orphans_deleted?: string[];
   error?: string;
+  /** what the operation started with: a resumed one brought another kind cannot delete its token */
+  cred?: 'token' | 'key';
 }
 export interface EdgeAccount {
   id: string;
@@ -219,6 +221,24 @@ async function settled<T>(call: () => Promise<T>, until: number): Promise<T> {
   }
 }
 
+/** Cloudflare's answers to a Global API Key it does not take with this e-mail: unknown key or
+ *  e-mail (9103), missing or malformed headers (9106, 9107), a malformed key (6003 over 6103). Code
+ *  10000 is authentication as well as a missing right, so only a 400 or 401 reads it as the key. */
+const KEY_REFUSED = [9103, 9106, 9107, 6003, 6103];
+
+/** The error of a failed call made with the user's credential, by its kind: a bootstrap token or a
+ *  Global API Key (ADR 0052). Neither the key nor the e-mail is ever part of the message. */
+const credError =
+  (cred: CfCred) =>
+  (e: unknown): never => {
+    if (typeof cred === 'string') return bootstrapError(e);
+    if (e instanceof CfError && (e.status === 400 || e.status === 401 || e.codes.some((c) => KEY_REFUSED.includes(c))))
+      fail(400, 'invalid_global_key', 'Cloudflare did not take this Global API Key with this e-mail: the key works only with the e-mail of its own login.');
+    if (e instanceof CfError && e.status === 403)
+      fail(400, 'global_key_permission_error', 'This login may not make API tokens in this account: it needs the Super Administrator role there.', { path: e.path, codes: e.codes });
+    throw e;
+  };
+
 function bootstrapError(e: unknown): never {
   if (e instanceof CfError && e.status === 401) fail(400, 'invalid_bootstrap', 'The bootstrap token is invalid, expired or not for this account.');
   if (e instanceof CfError && e.status === 403) fail(400, 'bootstrap_permission_error', 'The bootstrap token lacks a right it needs (Account Settings Read, Account API Tokens Write).', { path: e.path, codes: e.codes });
@@ -237,7 +257,7 @@ function rightsMatch(policies: Policy[] | undefined, cfAccountId: string, accoun
 }
 
 /** Delete a token; a failure is reported, never swallowed — the token would stay live (§15). */
-async function dropToken(bootstrap: string, cfAccountId: string, tokenId: string, log: CallLog): Promise<boolean> {
+async function dropToken(bootstrap: CfCred, cfAccountId: string, tokenId: string, log: CallLog): Promise<boolean> {
   return cf(bootstrap, 'DELETE', `/accounts/${cfAccountId}/tokens/${tokenId}`, undefined, log).then(
     () => true,
     (e: unknown) => e instanceof CfError && e.status === 404,
@@ -245,24 +265,40 @@ async function dropToken(bootstrap: string, cfAccountId: string, tokenId: string
 }
 
 /** All of the account's tokens, page by page. */
-async function allTokens(bootstrap: string, cfAccountId: string): Promise<CfToken[]> {
+async function allTokens(bootstrap: CfCred, cfAccountId: string): Promise<CfToken[]> {
   const out: CfToken[] = [];
   for (let page = 1; page <= 20; page++) {
-    const batch = await cf<CfToken[]>(bootstrap, 'GET', `/accounts/${cfAccountId}/tokens?per_page=50&page=${page}`).catch(bootstrapError);
+    const batch = await cf<CfToken[]>(bootstrap, 'GET', `/accounts/${cfAccountId}/tokens?per_page=50&page=${page}`).catch(credError(bootstrap));
     out.push(...batch);
     if (batch.length < 50) break;
   }
   return out;
 }
 
-const verifyBootstrap = (bootstrap: string, cfAccountId: string) =>
-  cf<{ id: string; status: string; expires_on?: string }>(bootstrap, 'GET', `/accounts/${cfAccountId}/tokens/verify`).catch(bootstrapError);
+/** The credential is alive and reaches this account. A bootstrap token is verified as a token; a
+ *  Global API Key has no token to verify, so the account itself is read with it. */
+const verifyBootstrap = (bootstrap: CfCred, cfAccountId: string): Promise<{ status: string; expires_on?: string }> =>
+  typeof bootstrap === 'string'
+    ? cf<{ id: string; status: string; expires_on?: string }>(bootstrap, 'GET', `/accounts/${cfAccountId}/tokens/verify`).catch(bootstrapError)
+    : cf(bootstrap, 'GET', `/accounts/${cfAccountId}`).then(() => ({ status: 'active' }), credError(bootstrap));
+
+/** The accounts a Global API Key's login sees (ADR 0052), page by page: the user ticks which to
+ *  connect. Only ids and names leave this function. */
+export async function listAccounts(key: { email: string; key: string }): Promise<{ id: string; name: string }[]> {
+  const out: { id: string; name: string }[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const batch = await cf<{ id: string; name: string }[]>(key, 'GET', `/accounts?per_page=50&page=${page}`).catch(credError(key));
+    out.push(...batch.map((a) => ({ id: a.id, name: a.name })));
+    if (batch.length < 50) break;
+  }
+  return out;
+}
 
 /**
  * Connect a Cloudflare account, or — with `renew` — give a connected one a new working token: the
  * same steps, and the old working token is replaced only once the new one works.
  */
-export async function connect(env: Env, p: Principal, cfAccountId: string, bootstrap: string, renew?: EdgeAccount): Promise<EdgeAccount> {
+export async function connect(env: Env, p: Principal, cfAccountId: string, bootstrap: CfCred, renew?: EdgeAccount): Promise<EdgeAccount> {
   const db = env.DB;
   const plan = planOf(p.plan);
   const now = Date.now();
@@ -280,7 +316,9 @@ export async function connect(env: Env, p: Principal, cfAccountId: string, boots
   //    the plan's limit and the service cap (§8) — checked by the insert itself, so two connects at
   //    once cannot both pass. A known account: the lease, then a new or the resumed operation.
   let opId: string;
-  let data: OpData = renew ? { old_token_id: renew.token_id, old_token_name: renew.token_name } : {};
+  // What this operation starts with is on record from its reservation: a resumed one keeps its own.
+  const kind: OpData['cred'] = typeof bootstrap === 'string' ? 'token' : 'key';
+  let data: OpData = renew ? { old_token_id: renew.token_id, old_token_name: renew.token_name, cred: kind } : { cred: kind };
   if (!edge) {
     opId = newId();
     const id = newId();
@@ -296,8 +334,8 @@ export async function connect(env: Env, p: Principal, cfAccountId: string, boots
         )
         .bind(id, p.userId, cfAccountId, opId, now + LEASE, now, LIMITS[plan].cfAccounts, cap, owner),
       db
-        .prepare("INSERT INTO operations (id, user_id, kind, cf_account_id, state, step, created_at, updated_at) SELECT ?, ?, 'connect', ?, 'running', 'reserved', ?, ? WHERE changes() = 1")
-        .bind(opId, p.userId, cfAccountId, now, now),
+        .prepare("INSERT INTO operations (id, user_id, kind, cf_account_id, state, step, data, created_at, updated_at) SELECT ?, ?, 'connect', ?, 'running', 'reserved', ?, ?, ? WHERE changes() = 1")
+        .bind(opId, p.userId, cfAccountId, JSON.stringify(data), now, now),
     ]);
     if (!rows[0]!.meta.changes) {
       if (await db.prepare('SELECT 1 FROM edge_accounts WHERE cf_account_id = ?').bind(cfAccountId).first()) fail(409, 'operation_in_progress', 'This Cloudflare account is being connected right now; retry shortly.');
@@ -327,6 +365,10 @@ export async function connect(env: Env, p: Principal, cfAccountId: string, boots
       // A resumed renewal keeps the token it set out to replace, even if the swap already happened.
       const before = JSON.parse(prior.data) as OpData;
       if (renew && 'old_token_id' in before) data = { old_token_id: before.old_token_id, old_token_name: before.old_token_name };
+      // What the earlier run started with (one from before ADR 0052 had a bootstrap token), and the
+      // token it made: a retry that fails before making its own still has that one to delete.
+      data.cred = before.cred ?? 'token';
+      if (before.token_id) Object.assign(data, { token_id: before.token_id, token_name: before.token_name });
       // Past its checks, with its token still held: finish without the bootstrap token.
       const tokenHeld = renew ? !!edge.next_sealed || edge.token_id === before.token_id : !!edge.token_sealed && edge.token_id === before.token_id;
       if (prior.step === 'probed' && tokenHeld) {
@@ -349,13 +391,13 @@ export async function connect(env: Env, p: Principal, cfAccountId: string, boots
 
   const log: CallLog = { db, edgeAccountId: edge.id, principal: p.id };
   try {
-    // 2. The bootstrap token is alive and belongs to this account; the account's name; the
-    //    catalog ids of the rights by name.
+    // 2. The bootstrap token (or Global API Key) is alive and reaches this account; the account's
+    //    name; the catalog ids of the rights by name. A key has no expiry to warn about.
     const verified = await verifyBootstrap(bootstrap, cfAccountId);
     if (verified.status !== 'active') fail(400, 'invalid_bootstrap', 'The bootstrap token is not active.');
-    if (!verified.expires_on || Date.parse(verified.expires_on) - now > BOOTSTRAP_LONG_AFTER) data.warnings = ['bootstrap_long_lived'];
-    data.account_name = (await cf<{ name: string }>(bootstrap, 'GET', `/accounts/${cfAccountId}`).catch(bootstrapError)).name;
-    const catalog = await cf<Group[]>(bootstrap, 'GET', `/accounts/${cfAccountId}/tokens/permission_groups`).catch(bootstrapError);
+    if (typeof bootstrap === 'string' && (!verified.expires_on || Date.parse(verified.expires_on) - now > BOOTSTRAP_LONG_AFTER)) data.warnings = ['bootstrap_long_lived'];
+    data.account_name = (await cf<{ name: string }>(bootstrap, 'GET', `/accounts/${cfAccountId}`).catch(credError(bootstrap))).name;
+    const catalog = await cf<Group[]>(bootstrap, 'GET', `/accounts/${cfAccountId}/tokens/permission_groups`).catch(credError(bootstrap));
     const pick = (names: string[], scope: string) =>
       names.map((name) => catalog.find((g) => g.name === name && (g.scopes ?? []).includes(scope))?.id ?? fail(502, 'permission_catalog', `Cloudflare's catalog has no "${name}".`));
     const accountGroups = pick(ACCOUNT_RIGHTS, 'com.cloudflare.api.account');
@@ -394,7 +436,7 @@ export async function connect(env: Env, p: Principal, cfAccountId: string, boots
         ],
       },
       log,
-    ).catch(bootstrapError);
+    ).catch(credError(bootstrap));
     Object.assign(data, { token_id: made.id, token_name: name, token_expires_at: expires });
     const box = await seal(keyring(env), made.value!, aad(edge));
     const sealed = JSON.stringify(box);
@@ -455,7 +497,7 @@ export async function connect(env: Env, p: Principal, cfAccountId: string, boots
 }
 
 /** The last steps, which need the bootstrap token only to delete tokens: swap, clean up, commit. */
-async function finish(env: Env, p: Principal, edge: EdgeAccount, owner: string, opId: string, data: OpData, bootstrap: string, renew: boolean): Promise<EdgeAccount> {
+async function finish(env: Env, p: Principal, edge: EdgeAccount, owner: string, opId: string, data: OpData, bootstrap: CfCred, renew: boolean): Promise<EdgeAccount> {
   const db = env.DB;
   const log: CallLog = { db, edgeAccountId: edge.id, principal: p.id };
   const warnings = new Set(data.warnings ?? []);
@@ -476,10 +518,16 @@ async function finish(env: Env, p: Principal, edge: EdgeAccount, owner: string, 
   }
   await held(db, edge.id, owner);
   // The bootstrap token: gone (401) is fine; alive is deleted; anything else is unknown and said so.
-  const verified = await cf<{ id: string }>(bootstrap, 'GET', `/accounts/${edge.cf_account_id}/tokens/verify`).then(
-    (r) => r,
-    (e: unknown) => (e instanceof CfError && e.status === 401 ? null : 'unknown'),
-  );
+  // A Global API Key is the user's own and stays as it is: there is nothing to delete (ADR 0052).
+  const verified =
+    typeof bootstrap === 'string'
+      ? await cf<{ id: string }>(bootstrap, 'GET', `/accounts/${edge.cf_account_id}/tokens/verify`).then(
+          (r) => r,
+          (e: unknown) => (e instanceof CfError && e.status === 401 ? null : 'unknown'),
+        )
+      : null;
+  // Begun with a bootstrap token and resumed with a key: that token is out of reach, and may live.
+  if (typeof bootstrap !== 'string' && (data.cred ?? 'token') === 'token') warnings.add('bootstrap_not_deleted');
   if (verified === 'unknown') warnings.add('bootstrap_not_deleted');
   else if (verified) {
     let deleted = false;

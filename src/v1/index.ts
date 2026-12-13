@@ -2,8 +2,8 @@
 // Stage 2: who am I, API keys, connecting Cloudflare accounts. Stage 3: installing clx-edge.
 // Stage 4: sites and their reports. Stage 5: the link host and short links.
 import { Hono, type Context } from 'hono';
-import { CfError } from '../cf/api';
-import { accountView, connect, workingToken, type EdgeAccount } from '../cf/connect';
+import { CfError, type CfCred } from '../cf/api';
+import { accountView, connect, listAccounts, workingToken, type EdgeAccount } from '../cf/connect';
 import { disconnect, runDeploy, startDeploy } from '../cf/deploy';
 import { addLink, addLinkHost, deleteLink, deleteLinkHost, linkHostById, linkHostView, linkView, patchLink, type LinkHostRow, type LinkRow } from '../cf/links';
 import { addSite, deleteSite, listZones, patchSite, refusePaused, rotateSite, siteView, syncAccount, validHost, type SiteRow } from '../cf/sites';
@@ -360,6 +360,32 @@ v1.delete(
 // ---- Cloudflare accounts (§3) ----
 
 const BOOTSTRAP = /^[A-Za-z0-9_-]{20,200}$/u;
+/** A Global API Key: `cfk_…` since 2026, before that 37–45 lowercase hex (Cloudflare's token
+ *  formats page). 40 hex is also an old token's shape, so only the other lengths are told apart. */
+const GLOBAL_KEY = /^(?:cfk_[A-Za-z0-9_-]{30,80}|[0-9a-f]{37,45})$/u;
+const surelyKey = (s: string) => GLOBAL_KEY.test(s) && !/^[0-9a-f]{40}$/u.test(s);
+
+/** What a connect or a renewal brings: a bootstrap token, or — from a signed-in page only, never
+ *  with an API key (ADR 0052) — a login's Global API Key with its e-mail, used in this request and
+ *  never kept. */
+function credOf(p: Principal, body: Record<string, unknown>): CfCred {
+  if (body.global_key !== undefined && body.bootstrap_token !== undefined) fail(400, 'invalid_request', 'Send "bootstrap_token" or "global_key", not both.', { field: 'global_key' });
+  if (body.global_key === undefined) {
+    const bootstrap = typeof body.bootstrap_token === 'string' ? body.bootstrap_token.trim() : '';
+    // A Global API Key pasted as a token is refused before it goes anywhere: a key is taken only
+    // from the page, in its own field.
+    if (surelyKey(bootstrap)) fail(400, 'invalid_request', 'This is a Global API Key, not a bootstrap token: make a bootstrap token, or connect with the key on the clx page.', { field: 'bootstrap_token' });
+    if (!BOOTSTRAP.test(bootstrap)) fail(400, 'invalid_request', '"bootstrap_token" is missing or malformed.', { field: 'bootstrap_token' });
+    return bootstrap;
+  }
+  requireSession(p);
+  const g = (typeof body.global_key === 'object' && body.global_key ? body.global_key : {}) as Record<string, unknown>;
+  const email = typeof g.email === 'string' ? g.email.trim() : '';
+  const key = typeof g.key === 'string' ? g.key.trim() : '';
+  if (email.length > 254 || !/^[^\s@\p{Cc}]+@[^\s@\p{Cc}]+$/u.test(email)) fail(400, 'invalid_request', '"global_key.email" must be the e-mail of the Cloudflare login.', { field: 'global_key.email' });
+  if (!GLOBAL_KEY.test(key)) fail(400, 'invalid_request', '"global_key.key" is not a Global API Key.', { field: 'global_key.key' });
+  return { email, key };
+}
 
 async function accountOf(c: C, p: Principal): Promise<EdgeAccount> {
   const edge = await c.env.DB.prepare('SELECT * FROM edge_accounts WHERE id = ? AND user_id = ?').bind(c.req.param('id'), p.userId).first<EdgeAccount>();
@@ -375,16 +401,32 @@ function requireAccountRead(p: Principal): void {
 v1.post(
   '/accounts',
   handle({ scope: 'accounts' }, async (c, p, body) => {
-    const cfAccountId = typeof body.cf_account_id === 'string' ? body.cf_account_id : '';
-    const bootstrap = typeof body.bootstrap_token === 'string' ? body.bootstrap_token : '';
-    if (!/^[0-9a-f]{32}$/u.test(cfAccountId)) fail(400, 'invalid_request', '"cf_account_id" must be 32 hex characters.', { field: 'cf_account_id' });
-    if (!BOOTSTRAP.test(bootstrap)) fail(400, 'invalid_request', '"bootstrap_token" is missing or malformed.', { field: 'bootstrap_token' });
-    if (!mayTouch(p, cfAccountId)) fail(403, 'scope_required', 'This key may not touch that Cloudflare account.');
+    let cfAccountId = typeof body.cf_account_id === 'string' ? body.cf_account_id : '';
+    const cred = credOf(p, body);
+    // A Global API Key may leave the account out: its login's accounts are listed, one is taken as
+    // it is, several come back for the user to tick (ADR 0052). Left out means absent, not empty.
+    const choose = typeof cred !== 'string' && body.cf_account_id === undefined;
+    if (!choose && !/^[0-9a-f]{32}$/u.test(cfAccountId)) fail(400, 'invalid_request', '"cf_account_id" must be 32 hex characters.', { field: 'cf_account_id' });
+    if (!choose && !mayTouch(p, cfAccountId)) fail(403, 'scope_required', 'This key may not touch that Cloudflare account.');
     // Before the address is confirmed the user can sign in but not connect an account (§9).
     if (!(await c.env.DB.prepare('SELECT email_confirmed_at IS NOT NULL AS ok FROM users WHERE id = ?').bind(p.userId).first<number>('ok')))
       fail(403, 'email_unconfirmed', 'Confirm your e-mail address first: the link is in the e-mail clx sent at sign-up.');
+    if (choose) {
+      const seen = await listAccounts(cred);
+      if (!seen.length) fail(400, 'global_key_permission_error', 'This login sees no Cloudflare account.');
+      if (seen.length > 1) {
+        // Connected means past the connect: one pending or broken off may be connected again.
+        const mine = new Set(
+          (await c.env.DB.prepare("SELECT cf_account_id FROM edge_accounts WHERE user_id = ? AND state NOT IN ('pending', 'bootstrap_lost')").bind(p.userId).all<{ cf_account_id: string }>()).results.map(
+            (r) => r.cf_account_id,
+          ),
+        );
+        fail(409, 'account_choice', 'This login sees several Cloudflare accounts: choose which to connect.', { accounts: seen.map((a) => ({ cf_account_id: a.id, name: a.name, connected: mine.has(a.id) })) });
+      }
+      cfAccountId = seen[0]!.id;
+    }
     // 202: a connected account goes on to the install (§4); the caller polls GET for its state.
-    const edge = await connect(c.env, p, cfAccountId, bootstrap);
+    const edge = await connect(c.env, p, cfAccountId, cred);
     return { status: 202, body: { account: accountView(edge.state === 'connected' ? await install(c, p, edge) : edge) } };
   }),
 );
@@ -426,9 +468,7 @@ v1.post(
   handle({ scope: 'accounts' }, async (c, p, body) => {
     const edge = await accountOf(c, p);
     refusePaused(edge, 'Cloudflare account');
-    const bootstrap = typeof body.bootstrap_token === 'string' ? body.bootstrap_token : '';
-    if (!BOOTSTRAP.test(bootstrap)) fail(400, 'invalid_request', '"bootstrap_token" is missing or malformed.', { field: 'bootstrap_token' });
-    return { status: 200, body: { account: accountView(await connect(c.env, p, edge.cf_account_id, bootstrap, edge)) } };
+    return { status: 200, body: { account: accountView(await connect(c.env, p, edge.cf_account_id, credOf(p, body), edge)) } };
   }),
 );
 

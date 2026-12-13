@@ -35,7 +35,17 @@ export function build() {
       if (p.required) required.push(p.name);
       if (p.in === 'query') query.push(p.name);
     }
-    const body = resolve(op.requestBody?.content?.['application/json']?.schema);
+    const full = resolve(op.requestBody?.content?.['application/json']?.schema);
+    // A field marked x-session-only (a Global API Key, ADR 0052) is never offered to an agent: it
+    // and the shape that needs it drop out; a single shape left is just required fields.
+    const pageOnly = new Set(Object.entries(full?.properties ?? {}).filter(([, s]) => s['x-session-only']).map(([k]) => k));
+    const shapes = full?.oneOf?.filter((o) => !(o.required ?? []).some((k) => pageOnly.has(k)));
+    const body = full && {
+      ...full,
+      properties: Object.fromEntries(Object.entries(full.properties ?? {}).filter(([k]) => !pageOnly.has(k))),
+      required: [...(full.required ?? []), ...(shapes?.length === 1 ? shapes[0].required : [])],
+      oneOf: shapes && shapes.length > 1 ? shapes : undefined,
+    };
     const fields = Object.keys(body?.properties ?? {});
     for (const [k, s] of Object.entries(body?.properties ?? {})) properties[k] = s;
     required.push(...(body?.required ?? []));

@@ -135,6 +135,25 @@ Why:
    everything at once, and the recorded resources (§4) carry fixed names so the customer can find
    them. Moving an account to
    another clx user = disconnect, then connect again. A customer-facing audit view is not in v2.
+9. **A Global API Key instead of the bootstrap token** ([ADR 0052](./decisions/0052-global-key-connect.md)),
+   from a signed-in page only — an API key gets `403 session_required` and MCP does not offer the field, so
+   an agent never asks a user for it. The login's key and e-mail (`global_key: {email, key}`) take
+   the bootstrap token's place in steps 2–4: the account is read with them (there is no token to
+   verify), they make the working token, and an orphan or a token that fails its check is deleted
+   with them. They are used within the request and kept nowhere as a credential — not in
+   `operations`, `cf_calls`, the answer or the logs (an error's text has both cut out); the
+   idempotency record holds only the body's hash. (The account's name, which Cloudflare makes from
+   the owner's e-mail by default, is kept as with any connect.) Nothing is deleted at the end: the
+   key is the user's own; an operation begun with a bootstrap token and resumed with a key warns
+   `bootstrap_not_deleted`. A key sent as `bootstrap_token` is refused before any call (40 hex, an
+   old token's shape too, excepted); both fields at once are `400`. Without `cf_account_id` (absent,
+   not empty) the login's accounts are listed (`GET /accounts`): one is connected, several answer
+   `409 account_choice` (`connected` — past the connect, not `pending` or `bootstrap_lost`) for the
+   user to tick, one request per account, each on its own. Cloudflare refusing the pair (9103,
+   9106, 9107, a malformed key 6003/6103, any `400`/`401`) is `invalid_global_key`; another `403`
+   (no Super Administrator role there) is `global_key_permission_error`. The bootstrap token stays the recommended way: the key is a
+   root credential over every account of the login, and Cloudflare has been refusing such keys
+   account by account since 28.10.2026 (`9103`).
 
 ## 4. Deploy and updates
 
@@ -1062,7 +1081,7 @@ that adds a site and embeds its counter at build time.
 - **Errors** — `{ "error": { "code": "route_conflict", "message": "…", "details": {…} } }`, codes
   stable and listed in the contract: `invalid_request`, `not_found`, `limit_reached`,
   `idempotency_conflict`, `scope_required`, `key_already_issued`, `account_not_ready`, `route_conflict`, `name_taken`,
-  `resource_drift`, `permission_error`, `revoked`, `cron_limit`, `self_check_timeout`, `credentials_missing`, `credentials_unreadable`, `zone_not_found`, `site_exists`, `site_not_active`, `update_required`, `route_not_ours`, `link_host_in_use`, `link_host_not_ready`, `link_exists`, `rule_unreachable`, `email_unconfirmed`, `invalid_password`, `bootstrap_lost`, `storage_limit`, `rate_limited`, `paused`, `insufficient_balance`, `invoice_limit`, `payments_unavailable`, `balance_not_empty`, `below_minimum`, `invalid_address`. `429` has `Retry-After`.
+  `resource_drift`, `permission_error`, `revoked`, `cron_limit`, `self_check_timeout`, `credentials_missing`, `credentials_unreadable`, `zone_not_found`, `site_exists`, `site_not_active`, `update_required`, `route_not_ours`, `link_host_in_use`, `link_host_not_ready`, `link_exists`, `rule_unreachable`, `email_unconfirmed`, `invalid_password`, `bootstrap_lost`, `invalid_global_key`, `global_key_permission_error`, `account_choice`, `session_required`, `storage_limit`, `rate_limited`, `paused`, `insufficient_balance`, `invoice_limit`, `payments_unavailable`, `balance_not_empty`, `below_minimum`, `invalid_address`. `429` has `Retry-After`.
 - **Rate limits** — the rate limiting binding per key: 120 requests a minute (per location, a first
   line), breakdown reports within the 30 a minute of §8. Mutations count towards the clx.cx write
   budget (§8): one idempotency row + the change itself.
@@ -1078,10 +1097,10 @@ that adds a site and embeds its counter at build time.
 | `PATCH /v1/me` `{locale}` | the language of the app and the e-mails, set by the header's language switch (page session only, ADRs 0015, 0021; the Telegram bot's `/lang` is the one other caller, §17) |
 | `DELETE /v1/me` `{password}` | delete the account (page session only, §9) |
 | `POST /v1/keys`, `GET /v1/keys`, `PATCH /v1/keys/{id}`, `DELETE /v1/keys/{id}` | API keys — page session only |
-| `POST /v1/accounts` `{cf_account_id, bootstrap_token}` | connect a Cloudflare account and install `clx-edge` (§3, §4) → `202` |
+| `POST /v1/accounts` `{cf_account_id, bootstrap_token}`, or from a page `{global_key, cf_account_id?}` | connect a Cloudflare account and install `clx-edge` (§3, §4) → `202`; several accounts behind a key → `409 account_choice` (§3 item 9) |
 | `GET /v1/accounts`, `GET /v1/accounts/{id}` | state (`pending`, `bootstrap_lost`, `connected` — token ready, not yet installed, `installing`, `ready`, `permission_error`, `revoked`, `resource_drift`, `no_connection`), `paused_at` (§18), last push, versions, **upgrade advice** (§8) |
 | `GET /v1/accounts/{id}/zones` | the account's zones, read live with the working token (Zone Read), up to 1,000 — the pages suggest a site's or link host's host from them |
-| `POST /v1/accounts/{id}/token` `{bootstrap_token}` | renew the working token |
+| `POST /v1/accounts/{id}/token` `{bootstrap_token}` or from a page `{global_key}` | renew the working token |
 | `POST /v1/accounts/{id}/install` | install `clx-edge` again — after a failed install, or a reinstall (§4) → `202` |
 | `DELETE /v1/accounts/{id}` | disconnect (§4) |
 | `POST /v1/sites` `{account_id, host, excluded_paths?, collector_host?}` | add a site: the zone is found in the account, the route is created → the site with its snippet. With `collector_host` it is an external site (§5, Pro): the zone is the collector host's (`zone_not_found` names the field `collector_host`); a `host` in a zone of the account is `400 invalid_request`, a `collector_host` that is a link host `409 invalid_request`; `403 limit_reached` on `free`, `409 update_required` on an older bundle, `409 operation_in_progress` while another operation holds the account |

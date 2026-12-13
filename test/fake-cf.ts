@@ -19,8 +19,17 @@ interface Script {
   handlers: string[];
 }
 
+/** The login behind the Global API Key of the tests (ADR 0052). */
+export const KEY_EMAIL = 'owner@example.org';
+export const GLOBAL = 'cfk_'.padEnd(48, 'k');
+
 export const fakeCf = {
   tokens: new Map<string, { id: string; name: string; value: string; status: string; rights: string[] }>(),
+  /** the accounts the key's login sees, and whether it may make tokens (Super Administrator) */
+  keyAccounts: [] as { id: string; name: string }[],
+  keyMayMakeTokens: true,
+  /** every call that reached the fake, method and path */
+  seen: [] as string[],
   seq: 0,
   /** path fragments that answer 503 once (a passing failure), or 403 to the working token */
   failOnce: new Set<string>(),
@@ -102,6 +111,9 @@ export const fakeCf = {
     this.dbs.clear();
     this.routes.clear();
     this.seq = 0;
+    this.keyAccounts = [{ id: ACC, name: 'Test account' }];
+    this.keyMayMakeTokens = true;
+    this.seen = [];
     this.tokens.set('boot', { id: 'boot', name: 'bootstrap', value: BOOT, status: 'active', rights: [] });
   },
   /** A script put there by someone else (the user, another tool). */
@@ -302,11 +314,19 @@ async function zones(path: string, method: string, init: RequestInit, url: URL):
 async function cloudflare(url: URL, init: RequestInit): Promise<Response> {
   const method = init.method ?? 'GET';
   const path = url.pathname.replace('/client/v4', '');
-  const bearer = String((init.headers as Record<string, string>).authorization ?? '').replace('Bearer ', '');
-  const caller = [...fakeCf.tokens.values()].find((t) => t.value === bearer && t.status === 'active');
+  fakeCf.seen.push(`${method} ${path}`);
+  const headers = init.headers as Record<string, string>;
+  const bearer = String(headers.authorization ?? '').replace('Bearer ', '');
+  // A Global API Key: its two headers; a wrong pair is Cloudflare's 9103.
+  const keyed = headers['x-auth-key'] !== undefined;
+  if (keyed && (headers['x-auth-key'] !== GLOBAL || headers['x-auth-email'] !== KEY_EMAIL)) return no(403, 9103);
+  const caller = keyed ? { id: 'global', name: 'global key', value: '', status: 'active', rights: [] } : [...fakeCf.tokens.values()].find((t) => t.value === bearer && t.status === 'active');
   if (!caller) return no(401, 9109);
   const hooked = await fakeCf.onCall?.(method, path);
   if (hooked) return hooked;
+  if (keyed && path === '/accounts') return ok(fakeCf.keyAccounts);
+  // A login without the Super Administrator role: Cloudflare's 10000, which also means a missing right.
+  if (keyed && !fakeCf.keyMayMakeTokens && path.includes('/tokens')) return no(403, 10000);
   for (const f of fakeCf.failOnce)
     if (path.includes(f)) {
       fakeCf.failOnce.delete(f);

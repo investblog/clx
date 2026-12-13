@@ -22,7 +22,7 @@ export const SCHEMAS: Record<string, { description: string; inputSchema: Record<
     "body": []
   },
   "connect_account": {
-    "description": "Connect a Cloudflare account with a bootstrap token (scope accounts)\n\nThe bootstrap token (Account Settings — Read + Account API Tokens — Edit, which the API names\nWrite; valid until tomorrow) is used\nwithin this request and deleted; it is never stored. The account then goes on to the\ninstall of clx-edge (§4) — poll GET for its state: `installing`, then `ready` once the script,\nits database and cron are in place (seconds; the worker's own confirmation may follow\nminutes later, or never — then `error.warnings` says `not_confirmed`), or `connected` with an `error`.",
+    "description": "Connect a Cloudflare account with a bootstrap token (scope accounts)\n\nThe bootstrap token (Account Settings — Read + Account API Tokens — Edit, which the API names\nWrite; valid until tomorrow) is used\nwithin this request and deleted; it is never stored. The account then goes on to the\ninstall of clx-edge (§4) — poll GET for its state: `installing`, then `ready` once the script,\nits database and cron are in place (seconds; the worker's own confirmation may follow\nminutes later, or never — then `error.warnings` says `not_confirmed`), or `connected` with an `error`.\n\nFrom a signed-in page only (an API key gets `403 session_required`; MCP does not offer the field),\n`global_key` may take the bootstrap token's place (ADR 0052): the login's Global API Key with\nits e-mail makes the working token itself, in this request, and is never stored. Without\n`cf_account_id` the login's accounts are listed: one is connected, several answer\n`409 account_choice` with `details.accounts` (`cf_account_id`, `name`, `connected`) for the\nuser to choose, one request per account. A key Cloudflare refuses with that e-mail is\n`invalid_global_key`; a login that may not make tokens in the account,\n`global_key_permission_error`.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -144,7 +144,7 @@ export const SCHEMAS: Record<string, { description: string; inputSchema: Record<
     "body": []
   },
   "renew_token": {
-    "description": "Renew the working token with a new bootstrap token (scope accounts)",
+    "description": "Renew the working token with a new bootstrap token (scope accounts)\n\nFrom a signed-in page `global_key` may take the bootstrap token's place, as on connect (ADR 0052).",
     "inputSchema": {
       "type": "object",
       "properties": {

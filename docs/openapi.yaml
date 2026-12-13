@@ -51,7 +51,8 @@ components:
                 limit_reached, service_full, idempotency_conflict, operation_in_progress,
                 scope_required, session_required, key_already_issued,
                 account_taken, already_connected, account_not_ready, invalid_bootstrap,
-                bootstrap_permission_error, permission_catalog, orphan_not_deleted,
+                bootstrap_permission_error, invalid_global_key, global_key_permission_error, account_choice,
+                permission_catalog, orphan_not_deleted,
                 token_rights_mismatch, token_check_failed, renew_lost, rate_limited, cloudflare_unavailable,
                 not_configured, internal. In an account's or operation's `error` (the install, §4):
                 name_taken, resource_drift, cron_limit, permission_error, revoked, self_check_timeout,
@@ -527,16 +528,34 @@ paths:
         install of clx-edge (§4) — poll GET for its state: `installing`, then `ready` once the script,
         its database and cron are in place (seconds; the worker's own confirmation may follow
         minutes later, or never — then `error.warnings` says `not_confirmed`), or `connected` with an `error`.
+
+        From a signed-in page only (an API key gets `403 session_required`; MCP does not offer the field),
+        `global_key` may take the bootstrap token's place (ADR 0052): the login's Global API Key with
+        its e-mail makes the working token itself, in this request, and is never stored. Without
+        `cf_account_id` the login's accounts are listed: one is connected, several answer
+        `409 account_choice` with `details.accounts` (`cf_account_id`, `name`, `connected`) for the
+        user to choose, one request per account. A key Cloudflare refuses with that e-mail is
+        `invalid_global_key`; a login that may not make tokens in the account,
+        `global_key_permission_error`.
       parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
       requestBody:
         content:
           application/json:
             schema:
               type: object
-              required: [cf_account_id, bootstrap_token]
+              oneOf:
+                - { required: [cf_account_id, bootstrap_token], not: { required: [global_key] } }
+                - { required: [global_key], not: { required: [bootstrap_token] } }
               properties:
                 cf_account_id: { type: string, pattern: '^[0-9a-f]{32}$' }
                 bootstrap_token: { type: string }
+                global_key:
+                  type: object
+                  x-session-only: true
+                  required: [email, key]
+                  properties:
+                    email: { type: string, description: The e-mail of the Cloudflare login the key belongs to }
+                    key: { type: string, description: 'The Global API Key: cfk_… or 37–45 lowercase hex' }
       responses:
         '202': { description: Connected, content: { application/json: { schema: { type: object, properties: { account: { $ref: '#/components/schemas/Account' } } } } } }
         default: { $ref: '#/components/responses/Error' }
@@ -604,15 +623,25 @@ paths:
   /v1/accounts/{id}/token:
     post:
       summary: Renew the working token with a new bootstrap token (scope accounts)
+      description: From a signed-in page `global_key` may take the bootstrap token's place, as on connect (ADR 0052).
       parameters: [{ $ref: '#/components/parameters/Id' }, { $ref: '#/components/parameters/IdempotencyKey' }]
       requestBody:
         content:
           application/json:
             schema:
               type: object
-              required: [bootstrap_token]
+              oneOf:
+                - { required: [bootstrap_token], not: { required: [global_key] } }
+                - { required: [global_key], not: { required: [bootstrap_token] } }
               properties:
                 bootstrap_token: { type: string }
+                global_key:
+                  type: object
+                  x-session-only: true
+                  required: [email, key]
+                  properties:
+                    email: { type: string }
+                    key: { type: string }
       responses:
         '200': { description: Renewed }
         default: { $ref: '#/components/responses/Error' }

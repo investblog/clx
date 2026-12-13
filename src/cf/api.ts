@@ -4,6 +4,16 @@
 
 export const CF_API = 'https://api.cloudflare.com/client/v4';
 
+/** A token, or a login's Global API Key with its e-mail (ADR 0052): the key goes in its own two
+ *  headers, never as Bearer, and only in headers — never in a path, a body or a log. */
+export type CfCred = string | { email: string; key: string };
+const authHeaders = (cred: CfCred): Record<string, string> =>
+  typeof cred === 'string' ? { authorization: `Bearer ${cred}` } : { 'x-auth-email': cred.email, 'x-auth-key': cred.key };
+/** An error's text with a Global API Key and its e-mail cut out, should anything echo them: the
+ *  text reaches the logs (src/v1/index.ts onError). */
+const scrub = (cred: CfCred, text: string): string =>
+  typeof cred === 'string' ? text : [cred.key, cred.email].reduce((s, secret) => (secret ? s.split(secret).join('[redacted]') : s), text);
+
 export class CfError extends Error {
   constructor(
     readonly status: number,
@@ -68,7 +78,7 @@ export interface CallLog {
   principal: string;
 }
 
-export async function cf<T>(token: string, method: string, path: string, body?: unknown, log?: CallLog, signal?: AbortSignal): Promise<T> {
+export async function cf<T>(token: CfCred, method: string, path: string, body?: unknown, log?: CallLog, signal?: AbortSignal): Promise<T> {
   // A mutation is logged before it is sent (status 0 = sent, no answer yet), so none goes
   // unrecorded: if the log cannot be written, the call is not made.
   const logged =
@@ -85,19 +95,21 @@ export async function cf<T>(token: string, method: string, path: string, body?: 
     const form = body instanceof FormData;
     res = await fetch(`${CF_API}${path}`, {
       method,
-      headers: { authorization: `Bearer ${token}`, ...(body === undefined || form ? {} : { 'content-type': 'application/json' }) },
+      headers: { ...authHeaders(token), ...(body === undefined || form ? {} : { 'content-type': 'application/json' }) },
       body: body === undefined ? undefined : form ? body : JSON.stringify(body),
       signal,
+      // A redirect would carry the key's headers to wherever it points: never followed with a key.
+      ...(typeof token === 'string' ? {} : { redirect: 'manual' as const }),
     });
   } catch (e) {
-    throw new CfError(0, method, path.split('?')[0]!, [], e instanceof Error ? e.message : 'network error');
+    throw new CfError(0, method, path.split('?')[0]!, [], scrub(token, e instanceof Error ? e.message : 'network error'));
   }
   await answered(res.status);
   const text = await res.text();
   // Some calls answer a success with no body at all: deleting a custom domain is `200` and nothing
   // (checked live 11.10.2026, docs/cloudflare-facts.md).
   if (res.ok && !text.trim()) return undefined as T;
-  let json: { success?: boolean; result?: T; errors?: { code: number; message: string }[] } = {};
+  let json: { success?: boolean; result?: T; errors?: { code: number; message: string; error_chain?: { code: number }[] }[] } = {};
   try {
     json = JSON.parse(text) as typeof json;
   } catch {
@@ -105,7 +117,9 @@ export async function cf<T>(token: string, method: string, path: string, body?: 
   }
   if (!res.ok || !json.success) {
     const errors = json.errors ?? [];
-    throw new CfError(res.status, method, path.split('?')[0]!, errors.map((e) => e.code), errors.map((e) => e.message).join('; ') || 'error');
+    // An error may carry its cause in `error_chain` (a malformed key: 6003 over 6103): both count.
+    const codes = errors.flatMap((e) => [e.code, ...(e.error_chain ?? []).map((c) => c.code)]);
+    throw new CfError(res.status, method, path.split('?')[0]!, codes, scrub(token, errors.map((e) => e.message).join('; ') || 'error'));
   }
   return json.result as T;
 }
