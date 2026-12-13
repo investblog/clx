@@ -35,9 +35,9 @@ export function agentsBody(): string {
 <p>Do not store the bootstrap token or print it in logs.</p>
 
 <h3 id="mint">If you already hold a Cloudflare key</h3>
-<p>If the person has given you their login's Global API Key (with the e-mail of that login), or a token that may make account tokens here (Account API Tokens — Edit), make the bootstrap token yourself instead of sending them to the dashboard. A key's login needs the Super Administrator role in this account. The key stays with you: send clx only the bootstrap token. clx takes a Global API Key only on its own page, from the signed-in person, never with a clx API key or through MCP — so do not ask a person for one just for clx.</p>
+<p>If the person has given you their login's Global API Key (with the e-mail of that login), make the bootstrap token yourself instead of sending them to the dashboard. The login needs the Super Administrator role in this account. A token will not do, even one with Account API Tokens — Edit: Cloudflare refuses a token that makes another token able to manage tokens (<code>1001</code>, “sub-token is not allowed to have permissions to manage other tokens”). The key stays with you: send clx only the bootstrap token. clx takes a Global API Key only on its own page, from the signed-in person, never with a clx API key or through MCP — so do not ask a person for one just for clx.</p>
 <p>The token is never printed: it stays in a shell variable and goes from there into the connect. It expires in a day (over two days, or never, and clx warns <code>bootstrap_long_lived</code>). Keep the token and the Idempotency-Key until the connect has its result: a <code>5xx</code> or <code>cloudflare_unavailable</code> answer is retried with both the same. Bash with <code>curl</code> and <code>jq</code>:</p>
-<pre><code>cfa() { curl -s -H "X-Auth-Email: $CF_EMAIL" -H "X-Auth-Key: $CF_GLOBAL_API_KEY" "$@"; }   # or -H "Authorization: Bearer $CF_TOKEN"
+<pre><code>cfa() { curl -s -H "X-Auth-Email: $CF_EMAIL" -H "X-Auth-Key: $CF_GLOBAL_API_KEY" "$@"; }
 CF=https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID
 # 1. the ids of the two rights
 PERMS=$(cfa $CF/tokens/permission_groups)
@@ -177,8 +177,8 @@ with rules and QR codes on a link host, and reads visit and click reports.
 - A clx API key \`clx_…\` (one comes with the free plan) with the scopes needed: \`accounts\`, \`sites\`, \`links\`, \`reports\`.
 - The Cloudflare account ID and a bootstrap token: Account API Tokens — Edit, Account Settings —
   Read, scope Entire Account, expiring tomorrow. clx deletes it after use; never store it.
-  Already holding the person's Global API Key (with its login's e-mail) or a token with Account API
-  Tokens — Edit? Make the bootstrap token yourself: \`POST https://api.cloudflare.com/client/v4/accounts/{id}/tokens\`
+  Already holding the person's Global API Key (with its login's e-mail)? Make the bootstrap token
+  yourself (a token cannot: Cloudflare refuses a sub-token that manages tokens, 1001): \`POST https://api.cloudflare.com/client/v4/accounts/{id}/tokens\`
   with those two rights (ids from \`…/tokens/permission_groups\`), expiring tomorrow — ${ORIGIN}/agents#mint.
   The key never goes to clx: clx takes one only on its own page, never with a clx API key or through MCP.
 

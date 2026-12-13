@@ -25,7 +25,8 @@ invalidated at once.
    contract; an unknown argument is refused there), so an agent never has a reason to ask a user
    for the key. An agent that already holds one (the person gave it, for their own work) makes the
    bootstrap token with it on Cloudflare's API and sends clx only that token — `/agents#mint`
-   (14.12.2026: an agent's path without the key passing through clx.cx). A call that follows a redirect would carry the key's headers along: with a key,
+   (14.12.2026: an agent's path without the key passing through clx.cx). A token cannot do this,
+   even with Account API Tokens Edit: Cloudflare refuses a sub-token that manages tokens (`1001`). A call that follows a redirect would carry the key's headers along: with a key,
    none is followed.
 2. The key and e-mail do the bootstrap token's work in the same request: the account is read with
    them (there is no token to verify), they make the working token with the same rights (§3 table),
