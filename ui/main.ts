@@ -1,6 +1,6 @@
 // The page's entry: the row of the app's sections (under the site's header), sign-in, the hash router over the
 // pages, the language (ADRs 0015, 0021).
-import { accountPage, accountsPage, connectPage, failure, keysPage } from './accounts';
+import { accountPage, accountsPage, connectPage, failure, forgetDetached, keysPage } from './accounts';
 import { call, get, logout, refresh, SignedOut, type Me } from './api';
 import { pageBusy } from './busy';
 import { h, s } from './dom';
@@ -81,6 +81,7 @@ function signedOut(message = ''): void {
   setLocale(pageLocale);
   drawShell();
   app.replaceChildren(h('section', { class: 'auth-card login' }, h('p', {}, message), h('p', {}, h('a', { href: homePath(pageLocale) }, t.auth.toHome))));
+  forgetDetached();
   document.title = 'clx';
 }
 
@@ -179,6 +180,7 @@ async function route(): Promise<void> {
     // Nothing of a signed-in page stays around a public one.
     drawShell();
     app.replaceChildren(open[0]);
+    forgetDetached();
     document.title = `${open[1]} — clx`;
     return;
   }
@@ -203,11 +205,13 @@ async function route(): Promise<void> {
       el,
     );
     flash = '';
+    forgetDetached();
     document.title = `${title} — clx`;
   } catch (e) {
     if (mine !== seq) return;
     if (e instanceof SignedOut) return signedOut();
     app.replaceChildren(h('div', { class: 'card' }, h('p', {}, failure(e)), h('p', {}, h('a', { href: '#/' }, t.shell.toHome))));
+    forgetDetached();
   }
 }
 

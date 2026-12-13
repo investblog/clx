@@ -17,15 +17,24 @@ const CF_PROFILE_TOKENS = 'https://dash.cloudflare.com/profile/api-tokens';
 const accountTokens = (cfId: string) => `https://dash.cloudflare.com/${cfId}/settings/api-tokens`;
 
 /** Fields that may hold a Global API Key or its e-mail (ADR 0052): emptied whenever their page is
- *  left — for another route, or the whole page (one kept in the back-forward cache would come back
- *  filled). Registered before the router's own listener, so a page drawn next is not touched. */
+ *  gone — replaced by the router (another route or a redraw), or the whole page left (one kept in
+ *  the back-forward cache would come back filled). An `input` event lets each form reset with it:
+ *  the e-mail field, the list of accounts, the idempotency key. */
 const secretFields = new Set<HTMLInputElement>();
-const forget = () => {
-  for (const f of secretFields) f.value = '';
-  secretFields.clear();
+const empty = (f: HTMLInputElement) => {
+  f.value = '';
+  f.dispatchEvent(new Event('input'));
 };
-addEventListener('pagehide', forget);
-addEventListener('hashchange', forget);
+/** Called by the router once it has drawn a page: the fields of the page it replaced go. */
+export function forgetDetached(): void {
+  for (const f of secretFields)
+    if (!f.isConnected) {
+      f.value = '';
+      secretFields.delete(f);
+    }
+}
+// Left whole, the page keeps its fields registered: back from the cache, they are the ones shown.
+addEventListener('pagehide', () => secretFields.forEach(empty));
 
 const STATE_TONE: Record<string, Tone> = { bootstrap_lost: 'danger', connected: 'warning', ready: 'success', permission_error: 'danger', revoked: 'danger', resource_drift: 'danger', no_connection: 'warning' };
 const ADVICE_TONE: Record<string, Tone> = { ok: 'success', upgrade_soon: 'warning', over: 'danger' };

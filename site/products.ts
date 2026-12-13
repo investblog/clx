@@ -541,7 +541,7 @@ const HOW: Record<Locale, ProductText & { flow: [string, string][] }> = {
     sections: [
       {
         h: 'A token with only the rights it needs',
-        p: 'You make a bootstrap token in your Cloudflare account with two rights, Account API Tokens — Edit and Account Settings — Read, valid until tomorrow. clx turns it into a working token for that one account, valid for a year, and deletes the bootstrap token — or tells you to revoke it, if Cloudflare would not let it. The working token is stored encrypted and holds only these rights:',
+        p: 'You make a bootstrap token in your Cloudflare account with two rights, Account API Tokens — Edit and Account Settings — Read, valid until tomorrow. clx turns it into a working token for that one account, valid for a year, and deletes the bootstrap token — or tells you to revoke it, if Cloudflare would not let it. You can paste your Global API Key with its login’s e-mail instead: clx makes the working token with it while connecting and does not keep the key — though the bootstrap token is the safer way. The working token is stored encrypted and holds only these rights:',
         points: ['Workers scripts and routes: install the worker and its routes', 'D1: the worker’s database', 'Zone read: which domains you can pick', 'Account settings and analytics read: the account’s name, and a warning before a quota runs out'],
         link: ['Making the token, step by step', '/getting-started'],
       },
@@ -576,7 +576,7 @@ const HOW: Record<Locale, ProductText & { flow: [string, string][] }> = {
     sections: [
       {
         h: 'Токен только с нужными правами',
-        p: 'Вы создаёте в своём аккаунте Cloudflare bootstrap-токен с двумя правами, Account API Tokens — Edit и Account Settings — Read, до завтра. clx делает из него рабочий токен для одного этого аккаунта на год и удаляет bootstrap-токен — или просит отозвать его вручную, если Cloudflare не дал. Рабочий токен хранится зашифрованным, и в нём только эти права:',
+        p: 'Вы создаёте в своём аккаунте Cloudflare bootstrap-токен с двумя правами, Account API Tokens — Edit и Account Settings — Read, до завтра. clx делает из него рабочий токен для одного этого аккаунта на год и удаляет bootstrap-токен — или просит отозвать его вручную, если Cloudflare не дал. Вместо токена можно вставить Global API Key с почтой его входа: clx выпустит им рабочий токен, пока подключает аккаунт, и не сохранит ключ — но bootstrap-токен надёжнее. Рабочий токен хранится зашифрованным, и в нём только эти права:',
         points: ['Скрипты и маршруты Workers — поставить воркер и его маршруты', 'D1 — база воркера', 'Чтение зон — из каких доменов выбирать', 'Чтение настроек и аналитики аккаунта — его название и предупреждение, пока квота не кончилась'],
         link: ['Как создать токен, по шагам', '/getting-started'],
       },
@@ -622,7 +622,7 @@ const START: Record<Locale, ProductText & { video: VideoText; shots: TokenShots 
       },
       {
         h: '2. Connect Cloudflare',
-        p: 'In the app open Cloudflare accounts → Connect an account: the page lists every step and has a copy button for each name. In your Cloudflare account you make a token under Settings → Account API tokens and paste it with your Account ID. clx issues its own working token from it, deletes yours — or asks you to revoke it, if Cloudflare would not let it — and installs its worker. The token needs:',
+        p: 'In the app open Cloudflare accounts → Connect an account: the page lists every step and has a copy button for each name. In your Cloudflare account you make a token under Settings → Account API tokens and paste it with your Account ID. clx issues its own working token from it, deletes yours — or asks you to revoke it, if Cloudflare would not let it — and installs its worker. Or paste your Global API Key (My Profile → API Tokens) with the e-mail of its login instead: there is no token to make, and clx does not keep the key — the token is still the safer way. The token needs:',
         points: ['Account API Tokens — Edit', 'Account Settings — Read', 'Expiration: Custom, today to tomorrow'],
       },
       {
@@ -656,7 +656,7 @@ const START: Record<Locale, ProductText & { video: VideoText; shots: TokenShots 
       },
       {
         h: '2. Подключите Cloudflare',
-        p: 'В кабинете откройте «Аккаунты Cloudflare» → «Подключить аккаунт»: там перечислены все шаги, у каждого названия — кнопка копирования. В своём аккаунте Cloudflare вы создаёте токен в Settings → Account API tokens и вставляете его вместе с Account ID. clx выпускает из него свой рабочий токен, удаляет ваш — или просит отозвать его вручную, если Cloudflare не дал его удалить, — и ставит свой воркер. Токену нужны:',
+        p: 'В кабинете откройте «Аккаунты Cloudflare» → «Подключить аккаунт»: там перечислены все шаги, у каждого названия — кнопка копирования. В своём аккаунте Cloudflare вы создаёте токен в Settings → Account API tokens и вставляете его вместе с Account ID. clx выпускает из него свой рабочий токен, удаляет ваш — или просит отозвать его вручную, если Cloudflare не дал его удалить, — и ставит свой воркер. Или вставьте вместо токена Global API Key (My Profile → API Tokens) с почтой его входа: токен создавать не нужно, а clx не хранит ключ — но токен надёжнее. Токену нужны:',
         points: ['Account API Tokens — Edit', 'Account Settings — Read', 'Срок: Custom, в календаре сегодня и завтра'],
       },
       {

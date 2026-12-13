@@ -221,7 +221,7 @@ export const how: ProductText & { flow: [string, string][] } = {
   sections: [
     {
       h: 'Token samo sa potrebnim pravima',
-      p: 'Napravite bootstrap token u svom Cloudflare nalogu sa dva prava, Account API Tokens — Edit i Account Settings — Read, koji važi do sutra. clx ga pretvara u radni token za taj jedan nalog, koji važi godinu dana, i briše bootstrap token — ili vam kaže da ga opozovete, ako Cloudflare to ne dozvoli. Radni token se čuva šifrovan i ima samo ova prava:',
+      p: 'Napravite bootstrap token u svom Cloudflare nalogu sa dva prava, Account API Tokens — Edit i Account Settings — Read, koji važi do sutra. clx ga pretvara u radni token za taj jedan nalog, koji važi godinu dana, i briše bootstrap token — ili vam kaže da ga opozovete, ako Cloudflare to ne dozvoli. Umesto toga možete da nalepite Global API Key sa imejl adresom kojom se prijavljujete na Cloudflare: clx njime izdaje radni token dok povezuje nalog i ne čuva ključ — ali je bootstrap token sigurniji. Radni token se čuva šifrovan i ima samo ova prava:',
       points: ['Workers skripte i rute: instalacija workera i njegovih ruta', 'D1: baza workera', 'Čitanje zona: koje domene možete da izaberete', 'Čitanje podešavanja i analitike naloga: naziv naloga i upozorenje pre nego što se kvota potroši'],
       link: ['Kako da napravite token, korak po korak', '/getting-started'],
     },
@@ -290,7 +290,7 @@ export const start: ProductText & { video: VideoText; shots: TokenShots } = {
     },
     {
       h: '2. Povežite Cloudflare',
-      p: 'U aplikaciji (na engleskom) otvorite Cloudflare accounts → Connect an account: stranica navodi sve korake, a uz svaki naziv je dugme za kopiranje. U svom Cloudflare nalogu napravite token pod Settings → Account API tokens i nalepite ga zajedno sa Account ID-jem. clx iz njega izdaje sopstveni radni token, briše vaš — ili vam kaže da ga opozovete, ako Cloudflare to ne dozvoli — i instalira svoj worker. Tokenu su potrebni:',
+      p: 'U aplikaciji (na engleskom) otvorite Cloudflare accounts → Connect an account: stranica navodi sve korake, a uz svaki naziv je dugme za kopiranje. U svom Cloudflare nalogu napravite token pod Settings → Account API tokens i nalepite ga zajedno sa Account ID-jem. clx iz njega izdaje sopstveni radni token, briše vaš — ili vam kaže da ga opozovete, ako Cloudflare to ne dozvoli — i instalira svoj worker. Ili umesto tokena nalepite Global API Key (My Profile → API Tokens) sa imejl adresom kojom se prijavljujete na Cloudflare: token ne morate da pravite, a clx ne čuva ključ — ali je token sigurniji. Tokenu su potrebni:',
       points: ['Account API Tokens — Edit', 'Account Settings — Read', 'Rok važenja: Custom, od danas do sutra'],
     },
     {

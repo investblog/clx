@@ -32,7 +32,7 @@ export function agentsBody(): string {
 </ol>
 </li>
 </ol>
-<p>Do not store the bootstrap token or print it in logs; do not ask for a Global API Key — clx does not take one.</p>
+<p>Do not store the bootstrap token or print it in logs; do not ask for a Global API Key — clx takes one only on its own page, from the signed-in user, never with a clx API key or through MCP.</p>
 
 <h2 id="mcp">If your client speaks MCP</h2>
 <p>The same API is an MCP server at <code>${ORIGIN}/mcp</code> (Streamable HTTP, stateless; revision 2026-07-28 and the older ones through <code>initialize</code>). Sign in with the same key; every call below is a tool of the same name and arguments — <code>whoami</code>, <code>connect_account</code>, <code>add_site</code>, <code>add_link</code>, <code>link_report</code> and the rest. A mutating tool takes an optional <code>idempotency_key</code>: pass one and reuse it when you retry.</p>
