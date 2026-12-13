@@ -584,6 +584,8 @@ export const SCHEMAS: Record<string, { description: string; inputSchema: Record<
                   "enum": [
                     "search",
                     "ai_training",
+                    "ai_search",
+                    "ai_user",
                     "monitoring",
                     "ad_review",
                     "social_preview",
@@ -696,6 +698,8 @@ export const SCHEMAS: Record<string, { description: string; inputSchema: Record<
                   "enum": [
                     "search",
                     "ai_training",
+                    "ai_search",
+                    "ai_user",
                     "monitoring",
                     "ad_review",
                     "social_preview",

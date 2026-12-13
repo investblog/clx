@@ -511,7 +511,7 @@ export const en: Dict = {
       devices: { mobile: 'Phone', desktop: 'Computer' },
       browsers: { other: 'Other' },
       os: { other: 'Other' },
-      bots: { search: 'Search engines', ai_training: 'AI crawlers', monitoring: 'Monitoring', ad_review: 'Ads', social_preview: 'Social previews', headless: 'Headless browsers', other: 'Other' },
+      bots: { search: 'Search engines', ai_training: 'AI training crawlers', ai_search: 'AI search', ai_user: 'AI assistants on request', monitoring: 'Monitoring', ad_review: 'Ads', social_preview: 'Social previews', headless: 'Headless browsers', other: 'Other' },
     },
     unavailable: {
       not_installed: 'Breakdowns are read from the database in your Cloudflare account, and there is no access to it now: the worker is not installed or the token was revoked.',

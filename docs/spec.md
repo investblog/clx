@@ -388,9 +388,14 @@ Why:
     Cloudflare cannot be shown, and counts come only from pages that carry the snippet);
   - it needs a bundle that serves `ext:` — at or after the first such in `edge/released.json`; an
     account on an older one is refused `409 update_required` until its update (ADR 0032).
-- **Bots** — the classifier `src/bots.ts` (UA signatures, `headless`). `request.cf.botManagement`
+- **Bots** — the classifier `edge/bots.ts` (UA signatures, `headless`). `request.cf.botManagement`
   is empty without paid Bot Management (docs `workers/runtime-apis/request`, 04.10.2026) — not
-  used. Bots are counted separately.
+  used. Bots are counted separately. AI agents are three categories, as their vendors describe
+  them: `ai_training` (crawlers collecting for training), `ai_search` (indexing for an AI's search
+  answers) and `ai_user` (a fetch on a person's request: ChatGPT-User, Claude-User,
+  Perplexity-User and the like); the last two are matched first ([ADR 0051](./decisions/0051-ai-agents-apart.md)).
+  A site's report sees a bot only if it runs the snippet, which these fetchers mostly do not; a link
+  counts them from the request itself.
 - **Visitors** — `sha256(day salt | target | IP | UA)` (target — a site or a link, so hashes of
   different links cannot be matched), PK `(target, day, vhash)`; the salt is random and kept in the
   user's D1; hashes and salt are deleted when the day is closed. The metric over a period is the
@@ -470,7 +475,7 @@ Why:
   Built on clx.cx, not in the browser, so that API clients get it too.
 - **Rules:** `{countries?, devices?, bots?, url}` — countries as ISO alpha-2 codes (`cf.country`), devices
   `mobile`/`desktop` (as the collector tells them), bots as the categories of `edge/bots.ts`
-  (`search`, `ai_training`, `monitoring`, `ad_review`, `social_preview`, `headless`, `other`, by
+  (`search`, `ai_training`, `ai_search`, `ai_user`, `monitoring`, `ad_review`, `social_preview`, `headless`, `other`, by
   User-Agent), at least one of the three; the first match wins, otherwise the main target. Up to 10
   rules per link. A rule with `bots` takes only bots of those categories, never a browser; a rule
   without it takes bots as before — a rule for bots goes above the others. Only a redirect, no
@@ -480,7 +485,9 @@ Why:
   rules covering one together; saved links are not checked again (`unreachable` in
   `edge/contract.ts`, [ADR 0042](./decisions/0042-unreachable-rules.md)). A worker before it ignores `bots` and would send everyone to such a rule, so a rule with
   `bots` is `409 update_required` until the account's `bundle` is that release or later
-  (`BOTS_SINCE`, as external sites, §5). In the worker's config a link's `rules` never holds a rule
+  (`BOTS_SINCE`, as external sites, §5); a rule naming `ai_search` or `ai_user` likewise until the
+  release that tells them apart (`AI_BOTS_SINCE`, ADR 0051) — an older one never returns them; a
+  worker taken back by hand matches a saved rule's bots as its own release counts them. In the worker's config a link's `rules` never holds a rule
   with `bots`; the whole ordered list goes in `all` (only when there is one), which only a worker
   that knows `bots` reads, so an older one — on any path — can only miss such a rule
   ([ADR 0041](./decisions/0041-bot-rules.md)). A click records where it was sent — the

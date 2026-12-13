@@ -512,7 +512,7 @@ export const ru = {
       devices: { mobile: 'Телефон', desktop: 'Компьютер' },
       browsers: { other: 'Другой' },
       os: { other: 'Другая' },
-      bots: { search: 'Поисковики', ai_training: 'ИИ-сборщики', monitoring: 'Мониторинг', ad_review: 'Реклама', social_preview: 'Превью соцсетей', headless: 'Автоматические браузеры', other: 'Прочие' },
+      bots: { search: 'Поисковики', ai_training: 'ИИ-сборщики для обучения', ai_search: 'ИИ-поиск', ai_user: 'ИИ-ассистенты по запросу', monitoring: 'Мониторинг', ad_review: 'Реклама', social_preview: 'Превью соцсетей', headless: 'Автоматические браузеры', other: 'Прочие' },
     },
     unavailable: {
       not_installed: 'Разбивки читаются из базы в вашем аккаунте Cloudflare, а доступа к ней сейчас нет: воркер не установлен или токен отозван.',

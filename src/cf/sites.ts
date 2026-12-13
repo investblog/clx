@@ -65,9 +65,10 @@ const patternOf = (host: string, seed: string) => `${host}${namesFor(seed).path}
 const routeHost = (s: SiteRow) => s.collector_host ?? s.host;
 
 /** The first bundle in edge/released.json that serves a feature, by its index: external sites (§5),
- *  link rules by bot category (§6, ADR 0041). */
+ *  link rules by bot category (§6, ADR 0041), the categories `ai_search` and `ai_user` (ADR 0051). */
 const EXTERNAL_SINCE = 11;
 export const BOTS_SINCE = 12;
+export const AI_BOTS_SINCE = 13;
 /** Whether the bundle `sha` is the release `since` or a later one. */
 export const servesSince = (sha: string | null, since: number) => sha !== null && (RELEASED as string[]).indexOf(sha) >= since;
 

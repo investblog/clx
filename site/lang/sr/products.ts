@@ -65,7 +65,7 @@ export const links: ProductText & { card: LinkCard } = {
     },
     {
       h: 'Praćenje linkova',
-      p: 'Klikovi i posetioci svakog linka, po danima, sa izvorima, zemljama, uređajima, pregledačima i sistemima — a za link sa pravilima i koje je pravilo preuzelo koje klikove. Botovi se takođe preusmeravaju, ali se broje odvojeno.',
+      p: 'Klikovi i posetioci svakog linka, po danima, sa izvorima, zemljama, uređajima, pregledačima i sistemima — a za link sa pravilima i koje je pravilo preuzelo koje klikove. Botovi se takođe preusmeravaju, ali se broje odvojeno, po vrstama — među njima i AI asistenti koji otvore link na zahtev čoveka: broji ih sam zahtev, bez ikakve skripte.',
     },
   ],
   setup: {

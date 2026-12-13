@@ -15,7 +15,7 @@ import type { Env, Principal } from '../types';
 import { fail, newId } from '../v1/http';
 import { cf, CfError, type CallLog } from './api';
 import { inService, leased, workingToken, type EdgeAccount } from './connect';
-import { BOTS_SINCE, refusePaused, servesSince, validHost, zoneFor, type SiteRow } from './sites';
+import { AI_BOTS_SINCE, BOTS_SINCE, refusePaused, servesSince, validHost, zoneFor, type SiteRow } from './sites';
 
 export interface LinkHostRow {
   id: string;
@@ -159,9 +159,11 @@ export function rulesOf(v: unknown, plan: string, linkHosts: string[], kept?: st
 }
 
 /** A worker before `BOTS_SINCE` ignores `bots` and would send everyone to such a rule (ADR 0041):
- *  rules with it go only to an account whose clx-edge is new enough. */
+ *  rules with it go only to an account whose clx-edge is new enough. One before `AI_BOTS_SINCE`
+ *  never tells `ai_search` or `ai_user` apart, so a rule naming only them would silently miss (ADR 0051). */
 function refuseOldBots(rules: Rule[], bundle: string | null): void {
-  if (rules.some((r) => r.bots) && !servesSince(bundle, BOTS_SINCE)) fail(409, 'update_required', 'clx-edge in this account is too old for rules by bot category; update it first.', { bundle, field: 'rules' });
+  const old = rules.some((r) => r.bots) && !servesSince(bundle, BOTS_SINCE) ? 'rules by bot category' : rules.some((r) => r.bots?.some((b) => b === 'ai_search' || b === 'ai_user')) && !servesSince(bundle, AI_BOTS_SINCE) ? 'the bot categories ai_search and ai_user' : '';
+  if (old) fail(409, 'update_required', `clx-edge in this account is too old for ${old}; update it first.`, { bundle, field: 'rules' });
 }
 
 /** A random label of 3 characters `[a-z0-9]` (ADR 0024): 46,656 of them under a site's host. */

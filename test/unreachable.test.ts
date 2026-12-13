@@ -1,6 +1,7 @@
 // Which link rules no visitor can reach (edge/contract.ts `unreachable`, ADR 0042): a rule whose
 // visitors one rule above it takes, by the worker's match (countries, device, bot category).
 import { describe, expect, it } from 'vitest';
+import { BOT_CATEGORIES } from '../edge/bots';
 import { type LinkRule, unreachable } from '../edge/contract';
 
 const u = 'https://example.org/';
@@ -11,7 +12,8 @@ describe('unreachable', () => {
     // A country above the same country for search bots: every such bot is in DE.
     expect(dead({ countries: ['DE'] }, { bots: ['search'], countries: ['DE'] })).toEqual([{ index: 1, by: 0 }]);
     // Any bot above search bots.
-    expect(dead({ bots: ['search', 'ai_training', 'monitoring', 'ad_review', 'social_preview', 'headless', 'other'] }, { bots: ['search'] })).toEqual([{ index: 1, by: 0 }]);
+    expect(dead({ bots: [...BOT_CATEGORIES] }, { bots: ['search'] })).toEqual([{ index: 1, by: 0 }]);
+    expect(dead({ bots: [...BOT_CATEGORIES] }, { bots: ['ai_user', 'ai_search'] })).toEqual([{ index: 1, by: 0 }]);
     // A duplicate, and a narrower list under a wider one.
     expect(dead({ countries: ['DE', 'AT'], devices: ['mobile'] }, { countries: ['AT', 'DE'], devices: ['mobile'] })).toEqual([{ index: 1, by: 0 }]);
     expect(dead({ countries: ['DE', 'AT'] }, { countries: ['AT'], devices: ['desktop'] })).toEqual([{ index: 1, by: 0 }]);
@@ -28,7 +30,7 @@ describe('unreachable', () => {
     expect(dead({ countries: ['DE'] }, { countries: ['DE', 'AT'] })).toEqual([]);
     expect(dead({ bots: ['search'] }, { bots: ['search', 'monitoring'] })).toEqual([]);
     // Every bot category is still not everyone: browsers reach the rule below.
-    expect(dead({ bots: ['search', 'ai_training', 'monitoring', 'ad_review', 'social_preview', 'headless', 'other'] }, { devices: ['mobile'] })).toEqual([]);
+    expect(dead({ bots: [...BOT_CATEGORIES] }, { devices: ['mobile'] })).toEqual([]);
     expect(dead({ countries: ['DE'], devices: ['mobile'] }, { countries: ['DE'] })).toEqual([]);
   });
 

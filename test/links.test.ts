@@ -2,6 +2,7 @@
 // (edge/worker.ts) redirects and counts from the config clx wrote into the fake account's database.
 import type { DatabaseSync } from 'node:sqlite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BOT_CATEGORIES } from '../edge/bots';
 import { parseDestination } from '../edge/contract';
 import RELEASED from '../edge/released.json';
 import { signAccess } from '../src/auth/jwt';
@@ -98,6 +99,7 @@ const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebK
 const GOOGLEBOT = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
 const GPTBOT = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)';
 const TELEGRAM = 'TelegramBot (like TwitterBot)';
+const CHATGPT_USER = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot';
 const visit = (url: string, headers: Record<string, string> = {}, country?: string) => viaWorker(url, { headers: { 'user-agent': CHROME, 'cf-connecting-ip': '198.51.100.7', ...headers } }, country);
 
 describe('the worker with its config unreadable (D1 down, the reads used up)', () => {
@@ -361,15 +363,37 @@ describe('links', () => {
     expect(await where(GPTBOT, 'RS')).toBe('https://example.org/');
     expect(await where(CHROME, 'AT')).toBe('https://example.org/de');
     expect(await where(IPHONE, 'RS')).toBe('https://example.org/');
+    // An AI agent fetching on a person's request is its own category (ADR 0051), no longer an AI
+    // crawler (Perplexity-User was one before): not the crawlers' rule.
+    expect(await where('Mozilla/5.0 (compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user)', 'AT')).toBe('https://example.org/de');
     // A signature past the 512 characters counting reads is not seen by the rules either: one kind of visitor.
     expect(await where(`${CHROME} ${'x'.repeat(600)} Googlebot/2.1`, 'RS')).toBe('https://example.org/');
     // Bots count as bots, by category; the browsers' clicks record only the rules a browser takes.
     expect(userDb().prepare("SELECT category, sum(hits) AS hits FROM bots_hourly WHERE target LIKE 'l%' GROUP BY category ORDER BY category").all()).toEqual([
       { category: 'ai_training', hits: 3 },
+      { category: 'ai_user', hits: 1 },
       { category: 'search', hits: 1 },
       { category: 'social_preview', hits: 1 },
     ]);
     expect(userDb().prepare("SELECT DISTINCT page FROM views_hourly WHERE target LIKE 'l%' ORDER BY page").all()).toEqual([{ page: '>https://example.org/' }, { page: 'AT,DE;>https://example.org/de' }]);
+  });
+
+  it('rules for AI agents: on a person’s request and AI search, each apart from the training crawlers', async () => {
+    await addLink({
+      code: 'agents',
+      url: 'https://example.org/',
+      rules: [
+        { bots: ['ai_user'], url: 'https://example.org/for-assistants' },
+        { bots: ['ai_search'], url: 'https://example.org/for-ai-search' },
+      ],
+    });
+    const where = async (ua: string) => (await visit('https://go.example.com/agents', { 'user-agent': ua })).headers.get('location');
+    expect(await where(CHATGPT_USER)).toBe('https://example.org/for-assistants');
+    // Its string ends in the training crawler's contact, and still is a fetch on a person's request.
+    expect(await where('Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +claudebot@anthropic.com)')).toBe('https://example.org/for-assistants');
+    expect(await where('Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)')).toBe('https://example.org/for-ai-search');
+    expect(await where(GPTBOT)).toBe('https://example.org/');
+    expect(await where(CHROME)).toBe('https://example.org/');
   });
 
   it('bots in a rule: known categories only, a non-empty list, kept without repeats', async () => {
@@ -388,6 +412,33 @@ describe('links', () => {
     expect((await call('PATCH', `/v1/links/${id}`, { body: { rules } })).body.error.code).toBe('update_required');
     expect((await call('PATCH', `/v1/links/${id}`, { body: { url: 'https://example.org/b' } })).status).toBe(200);
     expect((await addLink({ url: 'https://example.org/', rules: [{ countries: ['DE'], url: 'https://example.org/de' }] })).status).toBe(201);
+  });
+
+  it('a worker that knows bots but not the AI agents apart: update_required for ai_search and ai_user only', async () => {
+    await env.DB.prepare('UPDATE edge_accounts SET bundle = ?').bind(RELEASED[12]).run();
+    for (const bots of [['ai_user'], ['search', 'ai_search']]) {
+      const r = await addLink({ url: 'https://example.org/', rules: [{ bots, url: 'https://example.org/b' }] });
+      expect(r.body.error, bots.join()).toMatchObject({ code: 'update_required', details: { field: 'rules', bundle: RELEASED[12] } });
+      expect(r.body.error.message).toContain('ai_search and ai_user');
+    }
+    expect((await addLink({ url: 'https://example.org/', rules: [{ bots: ['search', 'ai_training'], url: 'https://example.org/b' }] })).status).toBe(201);
+    // "Any bot" is the full list, so it asks for the update too; on a change of rules as on an add.
+    const any = [{ bots: [...BOT_CATEGORIES], url: 'https://example.org/any' }];
+    expect((await addLink({ url: 'https://example.org/', rules: any })).status).toBe(409);
+    const id = (await addLink({ url: 'https://example.org/', rules: [{ bots: ['search'], url: 'https://example.org/s' }] })).body.link.id;
+    const patch = await call('PATCH', `/v1/links/${id}`, { body: { rules: [{ bots: ['search', 'ai_user'], url: 'https://example.org/s' }] } });
+    expect([patch.status, patch.body.error.code]).toEqual([409, 'update_required']);
+    expect((await call('PATCH', `/v1/links/${id}`, { body: { rules: [{ bots: ['search', 'monitoring'], url: 'https://example.org/s' }] } })).status).toBe(200);
+    // A bundle clx does not know, or none confirmed: the older message, about bots in rules at all.
+    for (const bundle of [null, 'f'.repeat(64)]) {
+      await env.DB.prepare('UPDATE edge_accounts SET bundle = ?').bind(bundle).run();
+      const r = await addLink({ url: 'https://example.org/', rules: [{ bots: ['ai_user'], url: 'https://example.org/b' }] });
+      expect([r.status, r.body.error.code], String(bundle)).toEqual([409, 'update_required']);
+      expect(r.body.error.message).toContain('rules by bot category');
+    }
+    // The release that tells them apart takes the full list.
+    await env.DB.prepare('UPDATE edge_accounts SET bundle = ?').bind(RELEASED[13]).run();
+    expect((await addLink({ url: 'https://example.org/', rules: any })).status).toBe(201);
   });
 
   it("a rule with bots is never in the config's rules, which an older worker reads: only in all, in order", async () => {

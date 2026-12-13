@@ -155,7 +155,7 @@ const LINKS: Record<Locale, ProductText & { card: LinkCard }> = {
       },
       {
         h: 'Link tracking',
-        p: 'Clicks and visitors of every link, by day, with sources, countries, devices, browsers and systems — and for a link with rules, which rule took which clicks. Bots are redirected too, but counted apart.',
+        p: 'Clicks and visitors of every link, by day, with sources, countries, devices, browsers and systems — and for a link with rules, which rule took which clicks. Bots are redirected too, but counted apart by kind — AI assistants opening a link on a person’s request among them, counted from the request itself, with no script to run.',
       },
     ],
     setup: {
@@ -216,7 +216,7 @@ const LINKS: Record<Locale, ProductText & { card: LinkCard }> = {
       },
       {
         h: 'Статистика кликов',
-        p: 'Клики и посетители каждой ссылки по дням — с источниками, странами, устройствами, браузерами и системами, а у ссылки с правилами — какое правило забрало какие клики. Боты тоже переадресуются, но считаются отдельно.',
+        p: 'Клики и посетители каждой ссылки по дням — с источниками, странами, устройствами, браузерами и системами, а у ссылки с правилами — какое правило забрало какие клики. Боты тоже переадресуются, но считаются отдельно, по видам — в том числе ИИ-ассистенты, открывшие ссылку по просьбе человека: их считает сам запрос, никакой скрипт им запускать не нужно.',
       },
     ],
     setup: {

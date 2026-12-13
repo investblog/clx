@@ -1,12 +1,18 @@
 // Bot classification by User-Agent, ported from the 301.st edge worker (docs/spec.md §5). The main
 // filter is upstream of this: a bot that never runs the page's script never sends a beacon.
 
-export const BOT_CATEGORIES = ['search', 'ai_training', 'monitoring', 'ad_review', 'social_preview', 'headless', 'other'] as const;
+export const BOT_CATEGORIES = ['search', 'ai_training', 'ai_search', 'ai_user', 'monitoring', 'ad_review', 'social_preview', 'headless', 'other'] as const;
 export type BotCategory = (typeof BOT_CATEGORIES)[number];
 
+// The first match wins. The AI agents a vendor says fetch on a person's request (`ai_user`) or index
+// for its AI search (`ai_search`) go before the training crawlers: some of their strings end in the
+// training crawler's contact (`+claudebot@anthropic.com`), which `ClaudeBot` would take (ADR 0051).
 const SIGNATURES: { category: BotCategory; re: RegExp }[] = [
+  { category: 'ai_user', re: /ChatGPT-User|Claude-User|Perplexity-User|MistralAI-User|meta-externalfetcher|Google-Agent|Google-GeminiNotebook|Google-NotebookLM/i },
+  { category: 'ai_search', re: /OAI-SearchBot|Claude-SearchBot|PerplexityBot|MistralAI-Index|meta-webindexer|DuckAssistBot/i },
   { category: 'search', re: /Googlebot|Bingbot|YandexBot|DuckDuckBot|Baiduspider|\bYeti\b|Sogou|Applebot(?!-Extended)|Google-InspectionTool|SeznamBot|Qwantify/i },
-  { category: 'ai_training', re: /GPTBot|CCBot|ClaudeBot|Claude-Web|anthropic-ai|Applebot-Extended|PerplexityBot|Perplexity-User|GoogleOther|Google-Extended|Amazonbot|Bytespider|FacebookBot|meta-externalagent|meta-externalfetcher|cohere-ai|Diffbot|DuckAssistBot|omgili|YouBot|ImagesiftBot|magpie-crawler|Kangaroo Bot|VelenPublicWebCrawler/i },
+  // Google-Extended and Applebot-Extended are robots.txt tokens, never sent as a User-Agent: kept, harmless.
+  { category: 'ai_training', re: /GPTBot|CCBot|ClaudeBot|Claude-Web|anthropic-ai|Applebot-Extended|MistralAI-Training|GoogleOther|Google-Extended|Amazonbot|Bytespider|FacebookBot|meta-externalagent|cohere-ai|Diffbot|omgili|YouBot|ImagesiftBot|magpie-crawler|Kangaroo Bot|VelenPublicWebCrawler/i },
   { category: 'monitoring', re: /UptimeRobot|Pingdom|StatusCake|Hyperping|HetrixTools|SiteUptime|Site24x7|Better ?Uptime|NewRelic|Datadog|checkly|Gtmetrix/i },
   { category: 'ad_review', re: /Facebot|facebookexternalhit|FacebookAdsBot|Google-AdsBot|AdsBot-Google|TikTokBot|tiktokspider|LinkedInBot|PinterestBot|Bingbot-Ads|YandexAdNet/i },
   { category: 'social_preview', re: /Slackbot|TwitterBot|Twitterbot|Discordbot|TelegramBot|WhatsApp|Skype[Uu]ri|SkypePreview|MetaInspector|redditbot|VK Share|Line Bot|Snapchat|Threads/i },
