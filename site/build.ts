@@ -10,6 +10,7 @@ import { SKILL, agentsBody, apiCatalog, authMd, llmsTxt, mcpServerCard, skillMd 
 import { apiBody, apiJson, loadOpenapi } from './api.ts';
 import { ALL_LOCALES, LOCALES, ORIGIN, QR_LOCALES, REPO, SITE_PAGES, contentLocaleOf, isContentLocale, isSiteLocale, markdownFile, MARKETING_LOCALES, type ContentLocale, type Locale, type PageDef, type PageLocale } from './pages.ts';
 import { STRINGS } from './i18n.ts';
+import { HASHES_FILE, fingerprint } from './indexnow.ts';
 import { home } from './home.ts';
 import { faqGroups, faqPage } from './faq.ts';
 import { analyticsPage, generatorsPage, howPage, linksPage, openSourcePage, pricingPage, startPage } from './products.ts';
@@ -134,6 +135,8 @@ try {
   // not a git checkout
 }
 const anchors: Record<string, unknown>[] = [];
+// Each host's indexed pages, address → fingerprint (site/indexnow.ts, ADR 0053).
+const hashes: Record<Host, Record<string, string>> = { main: {}, ru: {} };
 // Russian on its own host: its directory is written afresh, and clx.cx keeps no Russian page of an
 // earlier build but the app's (its home page is written again below).
 if (RU_ORIGIN) {
@@ -149,6 +152,7 @@ for (const page of SITE_PAGES)
     renderingOn(host);
     const { html, title, description } = render(page, locale);
     write(fileFor(page.slug, locale), html, host);
+    if (page.indexed) hashes[host][urlFor(page.slug, locale)] = fingerprint(html);
     // The Russian home page is written on clx.cx too, at /ru/signin, for its sign-in card, unindexed.
     if (host === 'ru' && page.slug === '/') {
       renderingOn('main');
@@ -219,12 +223,14 @@ function sitemap(host: Host): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
 }
 write('sitemap.xml', sitemap('main'));
+write(HASHES_FILE, `${JSON.stringify(hashes.main, null, 1)}\n`);
 
 // The Russian host (ADR 0030): its sitemap and robots.txt, the GitHub Pages files, and on clx.cx a
 // 301 from each old /ru address to it (/ru to its home page) — all but the app and the sign-in card.
 const ruPages = SITE_PAGES.filter((p) => p.locales.includes('ru') && p.slug !== '/' && p.slug !== '/404');
 if (RU_ORIGIN) {
   write('sitemap.xml', sitemap('ru'), 'ru');
+  write(HASHES_FILE, `${JSON.stringify(hashes.ru, null, 1)}\n`, 'ru');
   write('robots.txt', ['User-agent: *', 'Content-Signal: search=yes, ai-input=yes, ai-train=yes', '', `Sitemap: ${RU_ORIGIN}/sitemap.xml`, ''].join('\n'), 'ru');
   write('CNAME', `${new URL(RU_ORIGIN).hostname}\n`, 'ru');
   // GitHub Pages runs Jekyll otherwise, which drops files and folders that start with "_" or ".".

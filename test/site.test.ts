@@ -143,7 +143,7 @@ describe('generated pages', () => {
       // The minimum the forms ask for is the server's, in the card and on the app's new-password page.
       expect(card).toContain(`minlength="${PASSWORD_MIN}"`);
       expect(fs.readFileSync('ui/signup.ts', 'utf8')).toContain(`const PASSWORD_MIN = ${PASSWORD_MIN};`);
-      const demo = html.match(/<figure class="demo" aria-hidden="true">[\s\S]*?<\/figure>/u)?.[0] ?? '';
+      const demo = html.match(/<figure class="demo" aria-hidden="true" data-dated>[\s\S]*?<\/figure>/u)?.[0] ?? '';
       for (const theme of ['dark', 'light']) expect(demo).toContain(`themed--${theme}`);
       for (const size of ['wide', 'narrow']) expect(demo).toContain(`demo__size--${size}`);
       // The CSP allows no inline style or script: the charts are attributes and classes only.

@@ -73,7 +73,7 @@ export function demoReport(locale: ContentLocale, panels: 'sources' | 'pages'): 
         `<div class="demo__panel"><p class="demo__h">${escapeHtml(s.devicesTitle)}</p>${themed('demo__chart', (theme) => Share.share([12840, 8930].map((n, i) => ({ label: s.devices[i]!, value: n, display: num(n) })), { ...o(theme), form: 'donut' }))}</div>`
       : rankPanel(s.pagesTitle, s.pages, [6210, 3480, 2150, 1320, 910]) + rankPanel(s.countriesTitle, s.countries, [7340, 4120, 2760, 1980, 1450]);
   const rowClass = panels === 'pages' ? 'demo__row demo__row--even' : 'demo__row';
-  return `<figure class="demo" aria-hidden="true">
+  return `<figure class="demo" aria-hidden="true" data-dated>
   <div class="demo__bar"><span class="demo__dots"><i></i><i></i><i></i></span><span class="demo__site">example.com</span><span class="demo__period">${escapeHtml(s.period)}</span></div>
   <div class="demo__tiles">${tiles.map((t) => themed('demo__tile', (theme) => Spark.tile(t, o(theme)))).join('')}</div>
   <div class="demo__series">${SIZES.map(([size, gutter]) => `<div class="demo__size--${size}">${themed('demo__chart', (theme) => Series.series(points, { ...o(theme), names: [s.views, s.visitors], form: 'columns', second: 'tint', gutter }))}</div>`).join('')}</div>

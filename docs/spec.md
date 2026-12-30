@@ -1289,6 +1289,9 @@ clx.cx is a public site with the app inside it ([ADR 0012](./decisions/0012-site
   `public/_redirects` (the 301s), and
   `scripts/deploy-ru.mjs <repository>` pushes `dist-ru/` to its `gh-pages` as one orphan commit.
   The Open Graph cards of the Russian pages stay on clx.cx.
+- **IndexNow** ([ADR 0053](./decisions/0053-indexnow.md)): a deploy of either host tells the search
+  engines of the protocol (Bing, Yandex and others; not Google) which indexed pages it changed, by
+  their fingerprints in the host's `/indexnow-hashes.json` (`scripts/indexnow.mjs`).
 
 ## 17. The Telegram bot
 

@@ -124,8 +124,12 @@ export const SITE_PAGES: readonly PageDef[] = [
   { slug: '/404', locales: CONTENT_LOCALES, indexed: false },
 ];
 
+/** IndexNow's key (ADR 0053), public by design: a search engine reads /<key>.txt on the host to see that the sender owns it.
+ *  The file is public/<key>.txt, served by both hosts (STATIC_FILES). */
+export const INDEXNOW_KEY = '167c0164995d03ed699109c3d36f48fc';
+
 /** Hand-written files in public/ every build needs (the rest is generated). */
-export const STATIC_FILES: readonly string[] = ['_headers', 'favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'icons.svg', 'sitemap.xsl', 'theme.js', 'fonts/onest-latin.woff2', 'fonts/onest-latin-ext.woff2', 'fonts/onest-cyrillic.woff2', 'fonts/OFL.txt', 'video/qr-extension.jpg', 'video/connect-cloudflare.jpg', 'shots/report-real.webp', 'shots/token-1-create.webp', 'shots/token-2-rights.webp', 'shots/token-3-review.webp'];
+export const STATIC_FILES: readonly string[] = ['_headers', `${INDEXNOW_KEY}.txt`, 'favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'icons.svg', 'sitemap.xsl', 'theme.js', 'fonts/onest-latin.woff2', 'fonts/onest-latin-ext.woff2', 'fonts/onest-cyrillic.woff2', 'fonts/OFL.txt', 'video/qr-extension.jpg', 'video/connect-cloudflare.jpg', 'shots/report-real.webp', 'shots/token-1-create.webp', 'shots/token-2-rights.webp', 'shots/token-3-review.webp'];
 
 /** The footer of a language: its own pages, and the English-only ones (the agent docs) in English; a
  *  QR-only language has every footer page, those it lacks in English. */

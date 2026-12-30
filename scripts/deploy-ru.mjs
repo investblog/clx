@@ -12,6 +12,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { plan, submit } from './indexnow.mjs';
 import { ruHostFiles } from '../site/ru-files.ts';
 import { RU_ORIGIN } from '../site/urls.ts';
 
@@ -39,8 +40,11 @@ try {
   git('init', '-q', '-b', 'gh-pages');
   git('add', '-A');
   git('-c', 'user.name=clx build', '-c', 'user.email=build@clx.cx', 'commit', '-q', '-m', `build ${new Date().toISOString()}`);
+  await plan('ru'); // against the version this push replaces (ADR 0053)
   git('push', '-q', '--force', remote, 'gh-pages');
   console.log(`${RU_ORIGIN}: ${git('ls-files').split('\n').filter(Boolean).length} files pushed to gh-pages`);
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }
+// The changed pages to the search engines, once GitHub Pages serves them: some minutes.
+await submit('ru');

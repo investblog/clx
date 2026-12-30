@@ -1,6 +1,6 @@
 ---
 title: clx — backlog
-updated: 2026-12-13
+updated: 2026-12-30
 ---
 
 # Backlog
@@ -32,6 +32,11 @@ texts are in; `scripts/probe-connect.mjs --global-key` green twice on the real t
       did not, retried with a credential Cloudflare refuses: the record goes without naming the
       `clx-<op>` token to revoke (the name sweep runs only past the check). Not new — the bootstrap
       token had it first; make the two writes one `db.batch` (Codex, 13.12).
+
+IndexNow (ADR 0053, 30.12): built; each deploy of clx.cx and ru.clx.cx announces the pages it changed.
+- [ ] The first deploy of each host announces every page once: check for `200`/`202 accepted` in its
+      output, and how long ru.clx.cx takes to serve the new version.
+- [ ] Optional, the owner: clx.cx in Bing Webmaster Tools (it shows what came through IndexNow).
 
 Owner's steps (stages 5–7 are built; these open them to real users), in this order — Turnstile
 last, or sign-ups would make users whose confirmation e-mail never comes:

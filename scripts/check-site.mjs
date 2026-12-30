@@ -15,7 +15,8 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ALL_LOCALES, ORIGIN, SITE_PAGES, STATIC_FILES, markdownFile } from '../site/pages.ts';
+import { HASHES_FILE } from '../site/indexnow.ts';
+import { ALL_LOCALES, INDEXNOW_KEY, ORIGIN, SITE_PAGES, STATIC_FILES, markdownFile } from '../site/pages.ts';
 import { ruHostFiles } from '../site/ru-files.ts';
 import { appFileFor, fileFor, hostOf, RU_ORIGIN } from '../site/urls.ts';
 
@@ -31,7 +32,7 @@ for (const p of SITE_PAGES) for (const l of p.locales) if (hostOf(l) === 'main')
 if (RU_ORIGIN) expected.add('ru/signin.html');
 const markdown = SITE_PAGES.filter((p) => p.markdown).map((p) => markdownFile(p.slug));
 const agentFiles = ['llms.txt', 'auth.md', '.well-known/auth.md', '.well-known/api-catalog', '.well-known/agent-skills/index.json', '.well-known/mcp/server-card.json', '.well-known/mcp/server-cards.json', 'openapi.yaml', 'openapi.json', ...markdown];
-for (const f of [...expected, 'app.js', 'site.js', 'qr.js', 'app.css', 'robots.txt', 'sitemap.xml', 'keywords.json', ...STATIC_FILES, ...agentFiles]) if (!exists(f)) problems.push(`missing public/${f}`);
+for (const f of [...expected, 'app.js', 'site.js', 'qr.js', 'app.css', 'robots.txt', 'sitemap.xml', HASHES_FILE, 'keywords.json', ...STATIC_FILES, ...agentFiles]) if (!exists(f)) problems.push(`missing public/${f}`);
 
 for (const config of ['wrangler.example.jsonc', 'wrangler.jsonc'].filter((f) => fs.existsSync(f))) {
   const text = fs.readFileSync(config, 'utf8');
@@ -39,6 +40,9 @@ for (const config of ['wrangler.example.jsonc', 'wrangler.jsonc'].filter((f) => 
   const first = text.match(/"run_worker_first":\s*\[([^\]]*)\]/u)?.[1] ?? '';
   for (const p of SITE_PAGES.filter((x) => x.markdown)) if (!first.includes(`"${p.slug}"`)) problems.push(`${config}: run_worker_first lacks "${p.slug}" (a page with a markdown copy)`);
 }
+
+// The key file proves a host is ours only if it holds its own name (ADR 0053).
+if (exists(`${INDEXNOW_KEY}.txt`) && fs.readFileSync(path.join(OUT, `${INDEXNOW_KEY}.txt`), 'utf8') !== INDEXNOW_KEY) problems.push(`public/${INDEXNOW_KEY}.txt does not hold its own key`);
 
 if (exists('.well-known/agent-skills/index.json')) {
   for (const s of JSON.parse(fs.readFileSync(path.join(OUT, '.well-known/agent-skills/index.json'), 'utf8')).skills) {
