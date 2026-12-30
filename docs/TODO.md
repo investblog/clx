@@ -34,8 +34,9 @@ texts are in; `scripts/probe-connect.mjs --global-key` green twice on the real t
       token had it first; make the two writes one `db.batch` (Codex, 13.12).
 
 IndexNow (ADR 0053, 30.12): built; each deploy of clx.cx and ru.clx.cx announces the pages it changed.
-- [ ] The first deploy of each host announces every page once: check for `200`/`202 accepted` in its
-      output, and how long ru.clx.cx takes to serve the new version.
+- [x] The first deploy of each host announced every page once (30.12): 46 on clx.cx, 18 on ru.clx.cx,
+      both `202 accepted`; the new version was seen after 17 s and 32 s. A plan made right after: 0
+      addresses on either host.
 - [ ] Optional, the owner: clx.cx in Bing Webmaster Tools (it shows what came through IndexNow).
 
 Owner's steps (stages 5–7 are built; these open them to real users), in this order — Turnstile
